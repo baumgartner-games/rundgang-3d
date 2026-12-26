@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Testprojekt: Küche in 3D</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--glas:rgba(24,26,28,.72);--rand:rgba(255,255,255,.14);--ink:#f6f3ee;--leise:#c9c3b9;--eiche:#e2b27a;--klinker:#c4623f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#1b1d1f;color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--rand);background:var(--glas);border-radius:12px;padding:0 14px;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--eiche);outline-offset:2px}
+button[aria-pressed=true]{background:var(--eiche);color:#241a10;border-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+[hidden]{display:none!important}
+.oben{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.oben>*{pointer-events:auto}
+#raum{display:flex;align-items:center;gap:9px;font-weight:600}
+#raum svg{width:20px;height:20px;flex:none}
+.luft{flex:1}
+.stick{position:fixed;z-index:2;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));width:128px;height:128px;border-radius:50%;background:rgba(20,22,24,.30);border:1.5px solid rgba(255,255,255,.32);touch-action:none}
+.stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 3px 14px rgba(0,0,0,.35)}
+#sl{left:max(24px,env(safe-area-inset-left))}#sr{right:max(24px,env(safe-area-inset-right))}
+#ziel{position:fixed;z-index:2;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none;transition:.15s}
+.notiz #ziel{width:44px;height:44px;margin:-22px;border-color:var(--eiche);border-width:3px}
+#tat{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(170px,calc(env(safe-area-inset-bottom) + 170px));white-space:nowrap;font-weight:600}
+.notiz #tat{background:var(--eiche);color:#241a10;border-color:transparent;min-height:50px;padding:0 20px}
+.blatt{position:fixed;z-index:6;inset:auto 0 0 0;max-height:86%;overflow:auto;background:#202325;border-radius:20px 20px 0 0;padding:16px max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-shadow:0 -10px 50px rgba(0,0,0,.5);touch-action:pan-y;overscroll-behavior:contain}
+.blatt>*{max-width:820px;margin-inline:auto}
+.kopf{display:flex;align-items:center;gap:10px;margin-bottom:12px}.kopf h2{margin:0;flex:1;font-size:21px;line-height:1.15;font-weight:700}
+.kopf button,.zeile button{background:#2d3134}
+.plaene{display:flex;justify-content:center}.plaene svg{height:min(68vh,640px);max-width:100%;display:block}.boden{fill:#34393c}.wand{fill:#8a8f92}.glas{stroke:#9ecbe0;stroke-width:.08}.m{fill:#a98a66}.h{fill:#6f5a44}.s{fill:#e8eaec}.k{fill:#111}.plaene g[data-ort]{cursor:pointer}.plaene circle{fill:var(--eiche);stroke:#202325;stroke-width:.03}.plaene g:hover circle,.plaene g:focus circle{fill:#fff}.plaene g:focus{outline:0}
+.plaene text{fill:#fff;font:600 .155px Figtree,system-ui,sans-serif;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#202325;stroke-width:.05}
+.gruppe{margin-bottom:16px}.gruppe h3{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--leise)}
+.zeile{display:flex;flex-wrap:wrap;gap:8px}.zeile button[aria-pressed=true]{background:var(--eiche)}
+textarea{display:block;width:100%;min-height:104px;background:#15171a;border:1px solid var(--rand);border-radius:12px;padding:12px;font-size:17px;resize:none;user-select:text;-webkit-user-select:text}
+#wo{color:var(--leise);margin:0 0 10px;font-size:15px}
+.haupt{background:var(--eiche)!important;color:#241a10;border-color:transparent;font-weight:600}
+#liste{list-style:none;margin:0 auto 14px;padding:0}
+#liste li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--rand);align-items:start}
+#liste b{width:30px;height:30px;border-radius:50%;background:var(--klinker);display:grid;place-items:center;font-size:15px}
+#liste p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#liste small{display:block;color:var(--leise);font-size:14px}
+#liste div:last-child{display:flex;gap:6px}#liste button{background:#2d3134;padding:0 11px}
+details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--leise);font-weight:600}#fertig{margin:0;padding-left:20px;color:var(--leise);font-size:15px}#fertig li{margin-bottom:8px}#fertig small{display:block;font-size:14px;color:var(--ink)}
+#leer{color:var(--leise)}
+#meldung{position:fixed;z-index:9;left:50%;top:max(72px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);background:#f6f3ee;color:#1b1d1f;border-radius:12px;padding:10px 16px;max-width:calc(100% - 32px);font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#start{position:fixed;inset:0;z-index:10;background:#1b1d1f url(start.jpg) center/cover;display:flex;align-items:flex-end;transition:opacity .6s}
+#start.weg{opacity:0;pointer-events:none}
+#start div{width:100%;padding:90px max(24px,6vw) max(34px,calc(env(safe-area-inset-bottom) + 22px));background:linear-gradient(transparent,rgba(18,19,20,.9) 45%)}
+#start h1{margin:0 0 8px;font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+#start p{margin:0 0 18px;max-width:46ch;color:#e7e1d7}
+#start button{background:var(--eiche);color:#241a10;border:0;font-weight:700;font-size:18px;min-height:54px;padding:0 26px;font-variant-numeric:tabular-nums}
+#start #losVr{background:#f6f3ee;margin-left:6px}#start #vrHilfe{margin:14px 0 0;font-size:15px}
+#start button:disabled{background:#4a453d;color:#e7e1d7;cursor:default}
+@media(max-height:480px){.stick{width:108px;height:108px;bottom:max(14px,env(safe-area-inset-bottom))}#tat{bottom:24px}}
+@media(hover:hover) and (pointer:fine){.stick{opacity:.55}}
+@media(max-width:560px){.kurz span{display:none}.oben button{padding:0 12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D Ansicht der Küche"></canvas>
+<div id="ziel" hidden></div>
+<div id="hud" hidden>
+  <div class="oben">
+    <button id="raum" aria-label="Grundriss öffnen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 2h16v16H2zM9 2v6M9 12v6M9 10h9"/></svg><span id="raumname">Küche</span></button>
+    <span class="luft"></span>
+    <button id="bNotiz" aria-pressed="false">Notizen</button>
+    <button id="bLicht">Ansicht</button>
+    <button id="bVr" hidden>VR</button>
+  </div>
+  <div class="stick" id="sl" aria-label="Laufen"><i></i></div>
+  <div class="stick" id="sr" aria-label="Umsehen"><i></i></div>
+  <button id="tat" hidden></button>
+</div>
+<section class="blatt" id="plan" hidden aria-label="Grundriss">
+  <div class="kopf"><h2>Wohin möchtest du?</h2><button data-zu>Schließen</button></div>
+  <div class="plaene" id="plaene"></div>
+</section>
+<section class="blatt" id="licht" hidden aria-label="Ansicht">
+  <div class="kopf"><h2>Ansicht</h2><button data-zu>Schließen</button></div>
+  <div class="gruppe"><h3>Tageszeit</h3><div class="zeile" id="gZeit"></div></div>
+  <div class="gruppe"><h3>Lampen</h3><div class="zeile" id="gLampen"></div></div>
+  <div class="gruppe"><h3>Fronten</h3><div class="zeile" id="gFront"></div></div>
+  <div class="gruppe"><h3>Arbeitsplatte</h3><div class="zeile" id="gPlatte"></div></div>
+  <div class="gruppe"><h3>Griffe</h3><div class="zeile" id="gGriff"></div></div>
+  <div class="gruppe"><h3>Aus dem Plan einblenden</h3><div class="zeile" id="gPlan"></div></div>
+  <div class="gruppe"><h3>Türen und Schubladen</h3><div class="zeile" id="gAlle"></div></div>
+</section>
+<section class="blatt" id="schreiben" hidden aria-label="Notiz schreiben">
+  <div class="kopf"><h2 id="sTitel">Neue Notiz</h2><button data-zu>Abbrechen</button></div>
+  <p id="wo"></p>
+  <textarea id="notiztext" placeholder="Was soll hier anders werden?"></textarea>
+  <div class="zeile" style="margin-top:12px"><button id="sichern" class="haupt">Notiz sichern</button></div>
+</section>
+<section class="blatt" id="sammlung" hidden aria-label="Alle Notizen">
+  <div class="kopf"><h2>Notizen</h2><button data-zu>Schließen</button></div>
+  <p id="leer">Noch keine Notizen. Schau im Notizmodus auf eine Stelle und tippe auf „Notiz hier“.</p>
+  <ul id="liste"></ul>
+  <div class="zeile"><button id="kopieren" class="haupt">Alle kopieren</button><button id="beenden">Notizmodus beenden</button></div>
+  <details id="fertigbox" hidden><summary id="fertigkopf">Erledigt</summary><ul id="fertig"></ul></details>
+  <textarea id="export" readonly hidden style="margin-top:12px" aria-label="Alle Notizen als Text"></textarea>
+</section>
+<div id="meldung" role="status" hidden></div>
+<div id="start"><div><h1>Die Küche, begehbar</h1><p>Links laufen, rechts umsehen. Tippe auf Türen, Schubladen, Wasserhahn, Kochfeld, Backofen oder Fenster. Am Computer gehen auch WASD und die Maus.</p><button id="los" disabled>Lädt …</button> <button id="losVr" hidden>In VR betreten</button><p id="vrHilfe" hidden>In der Brille: frei umhergehen oder linken Stick halten, zielen und loslassen zum Springen. Rechter Stick dreht. Trigger oder Griff bedient Türen, Schubladen und Lichtschalter.</p></div></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
