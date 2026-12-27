@@ -59,7 +59,7 @@ export function vrBauen(h) { // h: szene, renderer, kamera, rig, pos, tueren, ko
   // ---------- Greifen: Tür, Schublade oder Klappe folgt der Hand, kurzer Griff schaltet um
   const achsen = { x:(p) => Math.atan2(p.z, p.y), y:(p) => Math.atan2(p.x, p.z), z:(p) => Math.atan2(p.y, p.x) };
   function greifen(H) {
-    if (H.springt) return; suchen(H); const z = H.wahl; if (!z) return; ruettel(H, .5, 30); if (z.sw) return h.tun(z);
+    if (H.springt) return; suchen(H); const z = H.wahl; if (!z) return; ruettel(H, .5, 30); if (z.sw || z.luke) return h.tun(z);
     zeigt(H, v1, v2); H.zug = { d:z, weit:H.abstand, p0:v1.clone().addScaledVector(v2, H.abstand), ist0:z.ist, zeit:performance.now(), bewegt:false, angel:(z.ks ? z.ks[0] : z.k).getWorldPosition(new THREE.Vector3()), letzt:0, summe:0 };
   }
   function ziehen(H) {
@@ -91,6 +91,7 @@ export function vrBauen(h) { // h: szene, renderer, kamera, rig, pos, tueren, ko
       const a = bahn[n-1], b = bahn[n].copy(a).addScaledVector(v3, SCHRITT); b.y -= .5*SCHWERE*SCHRITT*SCHRITT; v3.y -= SCHWERE*SCHRITT;
       const d = v2.subVectors(b, a), len = d.length(); d.divideScalar(len); let best = Infinity, ax = 0; for (const k of nah) { const s = quader(a, d, len, k); if (s < best) { best = s; ax = quader.achse; } }
       const drin = imHaus(b.x, b.z) && !imTreppenloch(b.x, b.z); if (a.y < OG - .3 && b.y >= OG - .3 && drin) { best = Math.min(best, len*(OG - .3 - a.y)/(b.y - a.y)); ax = 1; } // Decke
+      if (a.y < h.DECKE && b.y >= h.DECKE && imHaus(b.x, b.z)) { best = Math.min(best, len*(h.DECKE - a.y)/(b.y - a.y)); ax = 1; } // unter dem Dachboden
       if (best <= len) { b.copy(a).addScaledVector(d, best); n0.set(0, 0, 0).setComponent(ax, -Math.sign(d.getComponent(ax)) || 1); ende = 'wand'; break; }
       const y = Math.max(h.boden(b.x, b.z, a.y - .45), (s => s > a.y && s - a.y < .2 && imTreppenloch(b.x, b.z) ? s : -9)(h.boden(b.x, b.z, a.y - .25)));
       if (y > -1 && b.y <= y) { if (a.y > y) b.lerpVectors(a, b, klemm((a.y - y)/(a.y - b.y), 0, 1)); b.y = y; platz = freierPlatz(b.x, b.z, y); ende = 'boden'; break; }
@@ -140,5 +141,5 @@ export function vrBauen(h) { // h: szene, renderer, kamera, rig, pos, tueren, ko
     if (xr.isPresenting) return xr.getSession().end();
     const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures:['local-floor','bounded-floor','layers'] }); neu = true; await xr.setSession(s); try { await s.updateTargetFrameRate?.(72); } catch {}
   }
-  return { starten, schritt, kopf, haende, get platz() { return platz; } };
+  return { starten, schritt, versetzen:(x, y, z) => { stellen(x, y, z); blende = 1; }, kopf, haende, get platz() { return platz; } };
 }
