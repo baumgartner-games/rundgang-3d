@@ -9,11 +9,11 @@ n=1536; y,x=np.mgrid[0:n,0:n].astype(f); k=np.zeros((n,n),f)
 br=peri(n,n,120,120,71)*70+peri(n,n,42,42,72)*26+peri(n,n,13,13,73)*9+peri(n,n,4,4,74)*3
 for i,(per,wi,st,b) in enumerate(((330,.62,1.0,.020),(210,.80,.55,.016),(120,.45,.30,.018))):
     q=(x*np.cos(wi)+y*np.sin(wi)+br*(1+.3*i)+peri(n,n,70,70,80+i)*30)/per; v=np.abs(q-np.round(q)); s_=np.clip(peri(n,n,60,60,i+33)*.55+.55,.05,1.3); k+=st*s_*(np.exp(-v/b)+.30*np.exp(-v/(b*7)))
-w=peri(n,n,130,70,9)*2.6+peri(n,n,40,24,10)*1.3; k=cv2.GaussianBlur(k,(0,0),1.2); A=np.stack([192+w*1.3,221+w,236+w*.9],2)-k[...,None]*np.array([40,30,24],f)
-W_,H_=1024,512; T=np.zeros((512,3072,3),f); r=np.random.default_rng(6) # drei grosse Fliesen zu 104 x 52 cm, elfenbein
+w=peri(n,n,130,70,9)*3.6+peri(n,n,40,24,10)*1.8; k=cv2.GaussianBlur(k,(0,0),1.2); A=np.stack([233+w,235+w,236+w],2)-k[...,None]*np.array([80,76,71],f)
+W_,H_=1024,512; T=np.zeros((512,3072,3),f); r=np.random.default_rng(6) # drei grosse Fliesen zu 104 x 52 cm, weisser Marmor
 for i,(y0,x0) in enumerate(((60,40),(900,420),(470,180))):
     z=A[y0:y0+H_,x0:x0+W_]*(1+r.uniform(-.012,.012)); z=z.copy(); z[:2]*=.86; z[-1:]*=.86; z[:,:2]*=.86; z[:,-1:]*=.86; T[:,i*W_:(i+1)*W_]=z
-sp('fliese_elfenbein',np.roll(T,-int(round((.92/.52%1)*512)),0),88)
+sp('fliese_marmor_gross',np.roll(T,-int(round((.92/.52%1)*512)),0),88)
 # Backstein: 12 Lagen je Meter, Laeuferverband
 def stein(name,farben,fuge,seed,streu,ruhe=1):
     N=1024; r=np.random.default_rng(seed); L=N/12; a=np.zeros((N,N,3),f); hoehe=np.zeros((N,N),f); F_=np.array([c[::-1] for c in farben],f)
