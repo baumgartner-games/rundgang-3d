@@ -44,10 +44,11 @@ ober(1.50,1.90,'l','Oberschrank'); ober(1.90,2.30,'l','Oberschrank'); ober(3.10,
 A=[(2.32,1.46,.40),(3.08,1.46,.40),(3.08,1.84,.27),(2.32,1.84,.27)]; D=[(a,b,c-.03) for a,b,c in A]; s.q('schwarzglas',*A,hin=(0,.3,1)); s.q('schwarzglas',*D,hin=(0,-.3,-1))
 for i in range(4): z=(i+1)%4; m=(V(*A[i])+V(*A[z]))/2-V(2.70,1.65,.33); s.q('schwarzglas',A[i],A[z],D[z],D[i],hin=m)
 s.box('schwarz',(2.40,1.47,0),(3.00,1.60,.355),ohne='-z'); s.box('schwarz',(2.40,1.60,0),(3.00,1.80,.285),ohne='-z,-y'); s.box('schwarz',(2.55,1.80,0),(2.85,H,.27),ohne='-z,-y,+y')
+I_='front_i'; mat(I_,'#b3a89b',.40)
 # ---- Insel
 KI=(.20,2.60); zf=2.06; NI=(0,0,-1); LI=(-1,0,0)
-for i in range(3): x0=.20+i*.80; korpus(s,(x0,.10,zf),(x0+.80,.88,zf+.58),'-z',U,'-x,+x,+y,-y,+z'); dreier((x0+.80,.10,zf),LI,NI,.80,fu=[('besteck','teller','teller'),('besteck','vorrat','toepfe'),('besteck','vorrat','teller')][i],tief=.52)
-s.r(U,0,2.60,(zf-.019,2.74),(0,.88),1,dreh=1); s.r(U,2,2.74,(.0,2.60),(0,.88),1); s.r(U,2,zf-.0,(0,.20),(0,.88),-1); s.r(U,2,zf+.05,(.20,2.60),(0,.10),-1)
+for i in range(3): x0=.20+i*.80; korpus(s,(x0,.10,zf),(x0+.80,.88,zf+.58),'-z',I_,'-x,+x,+y,-y,+z'); dreier((x0+.80,.10,zf),LI,NI,.80,m=I_,fu=[('besteck','teller','teller'),('besteck','vorrat','toepfe'),('besteck','vorrat','teller')][i],tief=.52)
+s.r(I_,0,2.60,(zf-.019,2.74),(0,.88),1,dreh=1); s.r(I_,2,2.74,(.0,2.60),(0,.88),1); s.r(I_,2,zf-.0,(0,.20),(0,.88),-1); s.r(I_,2,zf+.05,(.20,2.60),(0,.10),-1)
 rundplatte(s,P,0,2.65,2.02,2.80,.88,.92,(0,.10,.10,0)); s.kol(0,2.64,0,.92,2.04,2.78); handtuchhalter(s,2.60,2.12,2.62,.79)
 s.box('fuge',(2.601,0,zf-.02),(2.602,.1,zf+.05),ohne='-x,-y,+y')
 # ---- Lampe, Dinge in der Kueche

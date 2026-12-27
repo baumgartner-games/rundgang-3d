@@ -1,19 +1,20 @@
 // Küche Augustfehn: gleiche Technik wie der Hausrundgang. Zwei Fassungen im selben Raum, "plan" (Zeichnung) und "vorschlag"
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { vrBauen, vrMoeglich } from './xr.js';
+import { vrBauen, vrMoeglich } from './xr.js?v=20261227142722';
 import { wegSuchen, platzBei } from '../weg.js';
 import { tourBauen, STATIONEN } from '../tour.js';
-const $ = i => document.getElementById(i);
+const $ = i => document.getElementById(i), STAND = new URL(import.meta.url).search; // gleiche Kennung an allen Dateien, damit alte und neue nie gemischt werden
 const OG = 9, AUGE = 1.66, RAD = .21, W = 4.25, H = 2.5; // x 0 = Fensterseite, x 4,25 = Türseite, z 0 = Wand mit Kochfeld, z 6,6 = Wand zum Wohnzimmer
 const RAEUME = { kueche:['Küche', [[0,W,0,2.7]], 0, H], essen:['Essbereich', [[0,W,2.7,6.7]], 0, H], wohnen:['Wohnzimmer', [[.3,W,6.7,9.4]], 0, H] };
 const SONDE = { kueche:[2.3,1.45,1.35], essen:[2.7,1.5,4.6], wohnen:[2.3,1.45,8] };
 const NAMEN = { platte:'Arbeitsplatte', boden_eiche:'Holzboden', boden_grau:'Boden im Essbereich', front_u:'Unterschrankfront', front_o:'Oberschrankfront', front_h:'Hochschrankfront', fliese_m:'Fliesenspiegel', backstein:'Backsteintapete', handtuch:'Handtuch', silber:'Kaffeemaschine', front_i:'Inselfront', wandweiss:'Küchenwand', decke:'Decke', paneel_decke:'Paneeldecke', paneel_wand:'Wandpaneel', tapete:'Tapete', wandwarm:'Wand', wandton:'Wand in Ton', balken:'Balken', kacheln:'Kacheln', schwarzglas:'Glasfläche schwarz', schwarzmatt:'Schwarzes Teil', furnier:'Holzfläche', lamelle:'Holzlamellen', buffet:'Holzmöbel', rahmen:'Holzrahmen', tuerholz:'Zimmertür', tuerglas:'Türglas', streifen:'Sofa', vorhang:'Vorhang', vorhang_hell:'Vorhang', tischdecke:'Tischdecke', weiss:'Weiße Fläche', licht:'Lampe', spot:'Deckenstrahler', led:'Lichtleiste', schalter:'Lichtschalter', griff:'Griff', messing:'Messing', leinen:'Stoff', innen:'Schrankinneres', screen:'Fernseher' };
 const PLATTEN = { gefleckt:['Gefleckt', 'wie bisher', 'platte_gefleckt', [.8,.8], .38], eiche:['Eiche', 'wie der Boden', 'platte_eiche', [2.4,1.2], .48], schiefer:['Schiefer', 'mein Tipp', 'platte_schiefer', [1.3,1.3], .5], nuss:['Nussbaum', 'dunkles Holz', 'platte_nuss', [2.4,1.2], .46], marmor:['Marmor hell', 'wie gezeichnet', 'platte_marmor', [1.6,1.6], .22], travertin:['Travertin', 'warmer Stein', 'platte_travertin', [1.5,1.5], .4], creme:['Cremeweiß', 'ruhig und hell', '#e6dfd1', null, .4], salbei:['Salbeigrün', 'Ton in Ton', '#8d9b86', null, .45] };
 const BALKEN = { sand:['Sandgrau', 0xb3a89b], weiss:['Weiß', 0xefede8], anthrazit:['Anthrazit', 0x34383a], gruen:['Grün', 0x56635a], blau:['Blau wie heute', 0x3c6480] };
+const FRONT = { sand:['Sandgrau', 0xb3a89b], gruen:['Grün', 0x56635a], weiss:['Weiß', 0xe6e3dc], creme:['Creme', 0xd9cbb2], salbei:['Salbei', 0x8f9c88], blau:['Taubenblau', 0x5f7280], anthrazit:['Anthrazit', 0x3a3e40] };
 const FASSUNGEN = { plan:'Euer Plan', vorschlag:'Mein Vorschlag' };
 const menue = { kopfStick:0, ducken:0, tippen:0, geist:0 }; // Schalter im Menü, alle anfangs aus
-const zustand = { zeit:'tag', unten:'sand', haenge:'sand', rueckwand:'marmor', fassung:'plan', platte:{ plan:'eiche', vorschlag:'travertin' }, lampen:{ kueche:1, essen:1, unterbau:1 }, hoch:'gruen', balken:'sand', essboden:'eiche', stein:'weiss' };
+const zustand = { zeit:'tag', unten:'sand', insel:'sand', haenge:'sand', rueckwand:'marmor', fassung:'plan', platte:{ plan:'eiche', vorschlag:'travertin' }, lampen:{ kueche:1, essen:1, unterbau:1 }, hoch:'gruen', balken:'sand', essboden:'eiche', stein:'weiss' };
 const pos = { x:3.35, y:0, z:3.75, gier:.49, nick:-.14 };
 
 // ---------- Renderer
@@ -73,7 +74,7 @@ himmel.frustumCulled = false; himmel.renderOrder = -10; szene.add(himmel);
 // ---------- Laden mit echtem Fortschritt
 let geladen = 0;
 async function hole(u, art) {
-  const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status);
+  const r = await fetch(u + STAND); if (!r.ok) throw new Error(u + ' ' + r.status);
   const rd = r.body.getReader(), teile = [];
   for (;;) { const { done, value } = await rd.read(); if (done) break; teile.push(value); geladen += value.length; fortschritt(Math.min(99, Math.round(geladen / summe * 100))); }
   const b = new Blob(teile, art === 'jpg' ? { type:'image/jpeg' } : {}); return art === 'json' ? JSON.parse(await b.text()) : art === 'bin' ? b.arrayBuffer() : b;
@@ -88,7 +89,7 @@ const holTextur = n => texturen[n] ||= textur(`tex/${n}.jpg`, true, true).then(t
 const texFertig = {}; // schon geladene Texturen, für den Wechsel ohne Warten
 async function flaeche(n, gr) { const t = await holTextur(n); t.repeat.set(1/gr[0], 1/gr[1]); texFertig[n] = t; return t; }
 async function laden(name) {
-  const groessen = await (await fetch('groessen.json')).json(); summe = groessen[name]; geladen = 0; const alt = V;
+  const groessen = await (await fetch('groessen.json' + STAND)).json(); summe = groessen[name]; geladen = 0; const alt = V;
   const [g, h, him, ...lm] = await Promise.all([hole(`${name}.glb`, 'bin'), hole(`${name}.json`, 'json').then(async j => { await Promise.all([...Object.values(j.material).filter(m => m.tex).map(m => flaeche(m.tex, m.gr)), plattenBild(zustand.platte[name]), name === 'plan' && flaeche('backstein', [1, 1])]); return j; }), himmelU.t.value ? null : textur('../himmel.jpg', true, true), ...['tag','lampe','stimm'].map(k => textur(`${name}_${k}.jpg`, false))]);
   if (him) { himmelU.t.value = him; him.wrapS = THREE.RepeatWrapping; him.generateMipmaps = false; him.minFilter = THREE.LinearFilter; }
   for (const t of lm) t.channel = 1; const glb = await new GLTFLoader().parseAsync(g, ''); await new Promise(r => setTimeout(r, 30));
@@ -132,7 +133,7 @@ async function fassungSetzen(n) {
 }
 // ---------- Spiegelungs-Sonden
 const pm = new THREE.PMREMGenerator(renderer), wuerfel = new THREE.WebGLCubeRenderTarget(128, { type:THREE.HalfFloatType }), wk = new THREE.CubeCamera(.05, 120, wuerfel); let offen = [];
-const lichtKey = () => [zustand.zeit, zustand.platte[V.name], zustand.hoch, zustand.unten, zustand.haenge, zustand.rueckwand, zustand.balken, zustand.essboden, zustand.stein, ...Object.values(zustand.lampen)].join();
+const lichtKey = () => [zustand.zeit, zustand.platte[V.name], zustand.hoch, zustand.unten, zustand.insel, zustand.haenge, zustand.rueckwand, zustand.balken, zustand.essboden, zustand.stein, ...Object.values(zustand.lampen)].join();
 function sondeRendern(r) {
   const s = sonden[r]; if (!s) return; const key = lichtKey(), da = s.merk.get(key); if (da) { s.rt = da; for (const m of s.mats) m.envMap = da.texture; return; } const weg = [];
   for (const m of meshes) if (m.visible && /^(mod|glas|innen)$/.test(m.userData.art)) { m.visible = false; weg.push(m); }
@@ -278,10 +279,12 @@ $('kopieren').onclick = async () => { const t = alsText(), f = $('export'); f.va
 notizen = lokal.lies(); notizenZeichnen();
 // ---------- Bedienoberflaeche
 const blaetter = ['plan','platten','licht','schreiben','sammlung','menue'];
-function blatt(n) { for (const b of blaetter) $(b).hidden = b !== n; $('schleier').hidden = n !== 'menue'; $('bMenue').setAttribute('aria-expanded', n === 'menue'); blattOffen = true; if (n === 'plan') planZeichnen(); L.x = L.y = R.x = R.y = 0; }
-function blattZu() { for (const b of blaetter) $(b).hidden = true; $('schleier').hidden = true; $('bMenue').setAttribute('aria-expanded', false); blattOffen = false; document.activeElement?.blur?.(); }
+const bildRuecken = () => { const b = ['licht', 'platten'].map($).find(e => !e.hidden), h = b ? b.offsetHeight : 0; if (h) kamera.setViewOffset(innerWidth, innerHeight, 0, Math.round(h/2), innerWidth, innerHeight); else kamera.clearViewOffset(); }; addEventListener('resize', () => bildRuecken()); // Auswahl offen: Bild nach oben schieben, damit die Küche darüber zu sehen ist
+function blatt(n) { for (const b of blaetter) $(b).hidden = b !== n; $('schleier').hidden = n !== 'menue'; $('bMenue').setAttribute('aria-expanded', n === 'menue'); blattOffen = true; if (n === 'plan') planZeichnen(); if (n === 'licht' || n === 'platten') zurWahl(); bildRuecken(); L.x = L.y = R.x = R.y = 0; }
+function blattZu() { for (const b of blaetter) $(b).hidden = true; bildRuecken(); $('schleier').hidden = true; $('bMenue').setAttribute('aria-expanded', false); blattOffen = false; document.activeElement?.blur?.(); }
 document.querySelectorAll('[data-zu]').forEach(b => b.onclick = () => { entwurf = ''; blattZu(); });
 $('raum').onclick = () => $('plan').hidden ? blatt('plan') : blattZu(); $('bLicht').onclick = () => $('licht').hidden ? blatt('licht') : blattZu(); $('bPlatte').onclick = () => blatt('platten');
+const zurWahl = () => document.querySelectorAll('.farben').forEach(d => { const b = d.querySelector('[aria-pressed=true]'); if (b) d.scrollLeft = b.offsetLeft - d.offsetLeft - 60; });
 $('gFassung').onclick = e => { const b = e.target.closest('button'); if (b) { blattZu(); fassungSetzen(b.dataset.k); } };
 // ---------- Menü links
 $('bMenue').onclick = () => $('menue').hidden ? blatt('menue') : blattZu(); $('schleier').onclick = blattZu;
@@ -322,21 +325,27 @@ const jede = (n, f) => { for (const m of V.stoffe[n] || []) f(m); };
 function tauschen() {
   const p = PLATTEN[zustand.platte[V.name]]; const wie = m => { const t = p[3] ? texFertig[p[2]] : null; if (!!m.map !== !!t) m.needsUpdate = true; m.map = t; m.color.set(t ? 0xffffff : p[2]); m.roughness = p[4]; }; jede('platte', wie);
   if (V.name !== 'plan') return;
-  for (const [n, k] of [['front_h', 'hoch'], ['front_o', 'haenge'], ['front_u', 'unten']]) jede(n, m => m.color.set(zustand[k] === 'gruen' ? 0x56635a : 0xb3a89b));
+  for (const [n, k] of [['front_h', 'hoch'], ['front_o', 'haenge'], ['front_u', 'unten'], ['front_i', 'insel']]) jede(n, m => m.color.set(FRONT[zustand[k]][1]));
   jede('fliese_m', m => { if (zustand.rueckwand === 'platte') return wie(m); if (!m.map) m.needsUpdate = true; m.map = texFertig.fliese_marmor_gross; m.color.set(0xffffff); m.roughness = .12; }); jede('backstein', m => { m.map = texFertig[zustand.stein === 'rot' ? 'backstein' : 'backstein_weiss']; });
   jede('balken', m => m.color.set(BALKEN[zustand.balken][1])); jede('boden_grau', m => { m.map = texFertig[zustand.essboden === 'grau' ? 'boden_grau' : 'boden_eiche']; });
 }
 async function platteSetzen(k) { zustand.platte[V.name] = k; merken(); bedienung(); await plattenBild(k); if (zustand.platte[V.name] !== k) return; tauschen(); lichtSetzen(); }
 function merken() { try { localStorage.setItem('augustfehn-ansicht-3', JSON.stringify(zustand)); } catch {} }
+function farbwahl(id, liste, an, f) { // Farbfelder zum Antippen, waagerecht wischbar
+  const d = $(id); if (!d.children.length) { d.innerHTML = liste.map(([k, t, , u]) => `<button id="${id}-${k}" data-k="${k}"><i></i><b>${t}</b>${u ? `<small>${u}</small>` : ''}</button>`).join(''); d.onclick = e => { const b = e.target.closest('button'); if (b) f(b.dataset.k); }; }
+  liste.forEach(([k, , bg], i) => { const b = d.children[i]; if (b.dataset.bg !== bg) { b.dataset.bg = bg; b.firstChild.style.background = bg; } b.setAttribute('aria-pressed', !!an(k)); });
+}
 function bedienung() {
   $('gFassung').innerHTML = Object.entries(FASSUNGEN).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === V.name}">${t}</button>`).join('');
-  const jetzt = zustand.platte[V.name]; $('platteStand').textContent = PLATTEN[jetzt][0]; const pl = $('gPlatten');
-  if (!pl.children.length) { pl.innerHTML = Object.entries(PLATTEN).map(([k, p]) => `<button data-k="${k}"><i style="background:${p[3] ? `url(tex/${p[2]}.jpg) center/190px` : p[2]}"></i><b>${p[0]}</b><small>${p[1]}</small></button>`).join(''); pl.onclick = e => { const b = e.target.closest('button'); if (b) platteSetzen(b.dataset.k); }; }
-  for (const b of pl.children) b.setAttribute('aria-pressed', b.dataset.k === jetzt);
+  const css = f => '#' + f.toString(16).padStart(6, '0'), bild = (n, w = 190) => `url(tex/${n}.jpg${STAND}) center/${w}px`;
+  $('platteStand').textContent = PLATTEN[zustand.platte[V.name]][0];
+  for (const id of ['gPlatten', 'gPlattenA']) farbwahl(id, Object.entries(PLATTEN).map(([k, p]) => [k, p[0], p[3] ? bild(p[2]) : p[2], p[1]]), k => zustand.platte[V.name] === k, platteSetzen);
   knoepfe('gZeit', [['tag','Tag'],['abend','Abend'],['nacht','Nacht']], k => zustand.zeit === k, k => { zustand.zeit = k; lichtSetzen(); });
   knoepfe('gLampen', [['kueche','Küche'],['essen','Esstisch'],['unterbau','Licht über der Arbeitsplatte']], k => zustand.lampen[k], k => { zustand.lampen[k] = zustand.lampen[k] ? 0 : 1; lichtSetzen(); });
-  $('nurPlan').hidden = V.name !== 'plan'; const wahl = (id, f, l) => knoepfe(id, l, k => zustand[f] === k, k => { zustand[f] = k; tauschen(); lichtSetzen(); });
-  wahl('gHoch', 'hoch', [['gruen','Grün'],['sand','Sandgrau']]); wahl('gOber', 'haenge', [['sand','Sandgrau'],['gruen','Grün']]); wahl('gUnten', 'unten', [['sand','Sandgrau'],['gruen','Grün']]); wahl('gSpiegel', 'rueckwand', [['marmor','Marmor'],['platte','Wie Arbeitsplatte']]); wahl('gBalken', 'balken', Object.entries(BALKEN).map(([k, b]) => [k, b[0]])); wahl('gEssboden', 'essboden', [['eiche','Eiche wie Küche'],['grau','Grau wie heute']]); wahl('gStein', 'stein', [['weiss','Weiß'],['rot','Rotbraun']]);
+  $('nurPlan').hidden = V.name !== 'plan'; const wahl = (id, f, l) => farbwahl(id, l, k => zustand[f] === k, k => { zustand[f] = k; tauschen(); lichtSetzen(); merken(); bedienung(); }), farben = o => Object.entries(o).map(([k, b]) => [k, b[0], css(b[1])]);
+  for (const [id, f] of [['gUnten', 'unten'], ['gInsel', 'insel'], ['gOber', 'haenge'], ['gHoch', 'hoch']]) wahl(id, f, farben(FRONT)); wahl('gBalken', 'balken', farben(BALKEN));
+  wahl('gSpiegel', 'rueckwand', [['marmor', 'Marmor', bild('fliese_marmor_gross', 420)], ['platte', 'Wie Arbeitsplatte', PLATTEN[zustand.platte.plan][3] ? bild(PLATTEN[zustand.platte.plan][2]) : PLATTEN[zustand.platte.plan][2]]]);
+  wahl('gStein', 'stein', [['weiss', 'Weiß', bild('backstein_weiss', 150)], ['rot', 'Rotbraun', bild('backstein', 150)]]); wahl('gEssboden', 'essboden', [['eiche', 'Eiche wie Küche', bild('boden_eiche', 260)], ['grau', 'Grau wie heute', bild('boden_grau', 260)]]);
   knoepfe('gAlle', [['auf','Alles öffnen'],['zu','Alles schließen']], () => false, k => { for (const t of tueren) if (t.typ !== 'an') t.auf = k === 'auf' ? 1 : 0; });
 }
 const stelle = d => { for (const k of d.ks || [d.k]) { if (d.weg) k.position.set(d.basis.x + d.weg[0]*d.ist, d.basis.y + d.weg[1]*d.ist, d.basis.z + d.weg[2]*d.ist); else k.rotation[d.achse] = d.w*d.ist; if (d.moebel) k.updateMatrixWorld(true); } if (d.moebel) { const v = d.ist > .004; for (const o of d.in) o.visible = v; innenZeigen(d.raum); } };
@@ -377,7 +386,7 @@ async function vrVorbereiten() {
 }
 // ---------- Start
 addEventListener('error', e => { if ($('start') && !$('start').classList.contains('weg')) $('los').textContent = 'Fehler beim Laden, bitte neu öffnen'; });
-try { const a = JSON.parse(localStorage.getItem('augustfehn-ansicht-3')), g = { zeit:['tag','abend','nacht'], fassung:Object.keys(FASSUNGEN), hoch:['sand','gruen'], unten:['sand','gruen'], haenge:['sand','gruen'], rueckwand:['marmor','platte'], balken:Object.keys(BALKEN), stein:['weiss','rot'], essboden:['grau','eiche'] }; if (a) { for (const k in g) if (g[k].includes(a[k])) zustand[k] = a[k]; for (const k in FASSUNGEN) if (PLATTEN[a.platte?.[k]]) zustand.platte[k] = a.platte[k]; for (const k in zustand.lampen) if (a.lampen && k in a.lampen) zustand.lampen[k] = a.lampen[k] ? 1 : 0; } } catch {}
+try { const a = JSON.parse(localStorage.getItem('augustfehn-ansicht-3')), g = { zeit:['tag','abend','nacht'], fassung:Object.keys(FASSUNGEN), hoch:Object.keys(FRONT), unten:Object.keys(FRONT), insel:Object.keys(FRONT), haenge:Object.keys(FRONT), rueckwand:['marmor','platte'], balken:Object.keys(BALKEN), stein:['weiss','rot'], essboden:['grau','eiche'] }; if (a) { a.insel ??= a.unten; for (const k in g) if (g[k].includes(a[k])) zustand[k] = a[k]; for (const k in FASSUNGEN) if (PLATTEN[a.platte?.[k]]) zustand.platte[k] = a.platte[k]; for (const k in zustand.lampen) if (a.lampen && k in a.lampen) zustand.lampen[k] = a.lampen[k] ? 1 : 0; } } catch {}
 function los() { $('start').classList.add('weg'); $('hud').hidden = false; $('ziel').hidden = false; leinwand.focus({ preventScroll:true }); setTimeout(() => $('start').hidden = true, 700); }
 laden(zustand.fassung).then(() => {
   tauschen(); tueren.forEach(stelle); menueAnwenden(); bedienung(); lichtSetzen(true); vrVorbereiten(); renderer.setAnimationLoop(bild);

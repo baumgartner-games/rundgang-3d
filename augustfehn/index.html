@@ -71,8 +71,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 @media(hover:hover) and (pointer:fine){.stick{opacity:.55}}
 @media(max-width:560px){.kurz span{display:none}.oben button{padding:0 12px}}
 #gFassung{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#15171a;border-radius:14px;padding:4px;margin-bottom:14px}#gFassung button{background:none;border:0;min-height:46px;padding:0 6px;font-weight:600}#gFassung button[aria-pressed=true]{background:var(--eiche);color:#241a10}
-#platten{max-height:none;background:rgba(32,35,37,.93);padding-top:12px}#platten .kopf{margin-bottom:8px}#gPlatten{display:flex;gap:10px;overflow-x:auto;padding:3px 3px 6px;touch-action:pan-x;scrollbar-width:none}#gPlatten::-webkit-scrollbar{display:none}
-#gPlatten button{flex:none;width:112px;padding:0 0 8px;background:none;border:0;text-align:left;border-radius:14px;line-height:1.2}#gPlatten i{display:block;height:72px;border-radius:12px;margin-bottom:7px;border:1px solid var(--rand)}#gPlatten b{display:block;font-weight:600;font-size:15px}#gPlatten small{color:var(--leise);font-size:13px}#gPlatten button[aria-pressed=true]{background:none;color:var(--eiche)}#gPlatten button[aria-pressed=true] i{outline:3px solid var(--eiche);outline-offset:-1px}
+#platten{max-height:none;background:rgba(32,35,37,.93);padding-top:12px}#platten .kopf{margin-bottom:8px}#licht{max-height:52%;background:rgba(32,35,37,.95)}#licht .kopf{position:sticky;top:-16px;z-index:1;background:#202325;margin:-16px -4px 8px;padding:12px 4px 8px}.farben{display:flex;gap:10px;overflow-x:auto;padding:3px 3px 6px;touch-action:pan-x pan-y;scrollbar-width:none}#licht .farben button{width:92px}#licht .farben i{height:58px}.farben::-webkit-scrollbar{display:none}
+.farben button{flex:none;width:112px;padding:0 0 8px;background:none;border:0;text-align:left;border-radius:14px;line-height:1.2}.farben i{display:block;height:72px;border-radius:12px;margin-bottom:7px;border:1px solid var(--rand)}.farben b{display:block;font-weight:600;font-size:15px}.farben small{color:var(--leise);font-size:13px}.farben button[aria-pressed=true]{background:none;color:var(--eiche)}.farben button[aria-pressed=true] i{outline:3px solid var(--eiche);outline-offset:-1px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -100,7 +100,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
   <div class="kopf"><h2>Menü</h2><button data-zu>Schließen</button></div>
   <div id="gFassung" role="group" aria-label="Küche wählen"></div>
   <button class="wahl" id="bPlatte"><span>Arbeitsplatte<small id="platteStand">Gefleckt</small></span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6-6 6"/></svg></button>
-  <button class="wahl" id="bLicht"><span>Ansicht<small>Tageszeit, Lampen und weitere Farben</small></span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6-6 6"/></svg></button>
+  <button class="wahl" id="bLicht"><span>Ansicht<small>Farben, Tageszeit und Lampen</small></span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6-6 6"/></svg></button>
   <button id="bTour" class="haupt">Rundgang starten</button>
   <p class="hinweis">Geht von allein durch die Küche und öffnet die Schränke.</p>
   <button class="wahl" role="switch" aria-checked="false" data-schalter="kopfStick"><span>Kopf Stick<small>Rechts umsehen, links auch seitwärts gehen</small></span><i></i></button>
@@ -116,19 +116,21 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 </section>
 <section class="blatt" id="platten" hidden aria-label="Arbeitsplatte">
   <div class="kopf"><h2>Arbeitsplatte</h2><button data-zu>Fertig</button></div>
-  <div id="gPlatten" role="group" aria-label="Arbeitsplatte wählen"></div>
+  <div id="gPlatten" class="farben" role="group" aria-label="Arbeitsplatte wählen"></div>
 </section>
 <section class="blatt" id="licht" hidden aria-label="Ansicht">
   <div class="kopf"><h2>Ansicht</h2><button data-zu>Schließen</button></div>
+  <div class="gruppe"><h3>Arbeitsplatte</h3><div class="farben" id="gPlattenA" role="group" aria-label="Arbeitsplatte"></div></div>
+  <div id="nurPlan"><div class="gruppe"><h3>Unterschränke</h3><div class="farben" id="gUnten" role="group" aria-label="Unterschränke"></div></div>
+  <div class="gruppe"><h3>Insel</h3><div class="farben" id="gInsel" role="group" aria-label="Insel"></div></div>
+  <div class="gruppe"><h3>Hängeschränke</h3><div class="farben" id="gOber" role="group" aria-label="Hängeschränke"></div></div>
+  <div class="gruppe"><h3>Hochschränke</h3><div class="farben" id="gHoch" role="group" aria-label="Hochschränke"></div></div>
+  <div class="gruppe"><h3>Fliesenspiegel</h3><div class="farben" id="gSpiegel" role="group" aria-label="Fliesenspiegel"></div></div>
+  <div class="gruppe"><h3>Backsteintapete</h3><div class="farben" id="gStein" role="group" aria-label="Backsteintapete"></div></div>
+  <div class="gruppe"><h3>Balken und Pfosten</h3><div class="farben" id="gBalken" role="group" aria-label="Balken und Pfosten"></div></div>
+  <div class="gruppe"><h3>Boden im Essbereich</h3><div class="farben" id="gEssboden" role="group" aria-label="Boden im Essbereich"></div></div></div>
   <div class="gruppe"><h3>Tageszeit</h3><div class="zeile" id="gZeit"></div></div>
   <div class="gruppe"><h3>Lampen</h3><div class="zeile" id="gLampen"></div></div>
-  <div id="nurPlan"><div class="gruppe"><h3>Hochschränke</h3><div class="zeile" id="gHoch"></div></div>
-  <div class="gruppe"><h3>Unterschränke und Insel</h3><div class="zeile" id="gUnten"></div></div>
-  <div class="gruppe"><h3>Hängeschränke</h3><div class="zeile" id="gOber"></div></div>
-  <div class="gruppe"><h3>Fliesenspiegel</h3><div class="zeile" id="gSpiegel"></div></div>
-  <div class="gruppe"><h3>Balken und Pfosten</h3><div class="zeile" id="gBalken"></div></div>
-  <div class="gruppe"><h3>Boden im Essbereich</h3><div class="zeile" id="gEssboden"></div></div>
-  <div class="gruppe"><h3>Backsteintapete</h3><div class="zeile" id="gStein"></div></div></div>
   <div class="gruppe"><h3>Türen und Schubladen</h3><div class="zeile" id="gAlle"></div></div>
 </section>
 <section class="blatt" id="schreiben" hidden aria-label="Notiz schreiben">
@@ -147,6 +149,6 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 </section>
 <div id="meldung" role="status" hidden></div>
 <div id="start"><div><h1>Eure neue Küche, begehbar</h1><p>Mit dem Stick gehst du vor und zurück und drehst dich nach links und rechts. Zum freien Umsehen wischst du übers Bild. Schränke, Backofen, Kochfeld und Wasserhahn gehen mit einem Tipp. Arbeitsplatten und meinen Gegenvorschlag findest du im Menü oben links.</p><button id="los" disabled>Lädt …</button> <button id="losVr" hidden>In VR betreten</button><p id="vrHilfe" hidden>In der Brille: frei umhergehen oder linken Stick halten, zielen und loslassen zum Springen. Rechter Stick dreht. Trigger oder Griff bedient Türen, Schubladen und Lichtschalter.</p></div></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=20261227142722"></script>
 </body>
 </html>
