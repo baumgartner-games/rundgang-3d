@@ -19,8 +19,6 @@ button[aria-pressed=true]{background:var(--eiche);color:#241a10;border-color:tra
 [hidden]{display:none!important}
 .oben{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .oben>*{pointer-events:auto}
-#raum{display:flex;align-items:center;gap:9px;font-weight:600}
-#raum svg{width:20px;height:20px;flex:none}
 .luft{flex:1}
 .stick{position:fixed;z-index:2;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));width:128px;height:128px;border-radius:50%;background:rgba(20,22,24,.30);border:1.5px solid rgba(255,255,255,.32);touch-action:none}
 .stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 3px 14px rgba(0,0,0,.35)}
@@ -60,7 +58,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 #start #losVr{background:#f6f3ee;margin-left:6px}#start #vrHilfe{margin:14px 0 0;font-size:15px}
 #start button:disabled{background:#4a453d;color:#e7e1d7;cursor:default}
 #bMenue{padding:0 12px;display:flex;align-items:center}#bMenue svg{width:20px;height:20px}
-#raum{flex:0 1 auto}#bMenue,#bNotiz,#bLicht,#bVr{flex:none}#raumname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wahl svg{flex:none}.wahl[aria-pressed=true]{background:none;color:var(--eiche);border-color:var(--rand)}
 #schleier{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.45)}
 #menue{position:fixed;z-index:6;inset:0 auto 0 0;width:min(340px,86vw);overflow:auto;background:#202325;padding:max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-shadow:10px 0 50px rgba(0,0,0,.5);touch-action:pan-y;overscroll-behavior:contain;animation:herein .2s ease-out}
 @keyframes herein{from{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){#menue{animation:none}}
@@ -68,9 +66,10 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 .wahl{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:none;border:0;border-top:1px solid var(--rand);border-radius:0;padding:12px 0;min-height:64px;font-weight:600;-webkit-backdrop-filter:none;backdrop-filter:none}.wahl span{flex:1}.wahl small{display:block;font-weight:500;font-size:14px;color:var(--leise)}
 .wahl i{flex:none;width:48px;height:28px;border-radius:14px;background:#4a5054;position:relative;transition:.15s}.wahl i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#f6f3ee;transition:.15s}.wahl[aria-checked=true] i{background:var(--eiche)}.wahl[aria-checked=true] i:after{left:23px}
 #bDucken{position:fixed;z-index:3;right:max(24px,env(safe-area-inset-right));bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px));min-height:56px;font-weight:600}.kopfstick #bDucken{bottom:max(170px,calc(env(safe-area-inset-bottom) + 158px))}
-#tour{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));width:min(460px,calc(100% - 24px));background:rgba(24,26,28,.86);border:1px solid var(--rand);border-radius:16px;padding:14px 16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-#tour p{margin:0 0 10px}#tour p:first-child{display:flex;justify-content:space-between;margin-bottom:4px}#tour b{font-size:18px}#tourNr{color:var(--leise);font-variant-numeric:tabular-nums}#tour .zeile{flex-wrap:nowrap}#tour .zeile button{background:#2d3134;flex:1 1 0;padding:0 6px}
-.tour .stick,.tour #bDucken{display:none}
+#tour{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(22px,calc(env(safe-area-inset-bottom) + 10px));display:flex;gap:12px}
+#tour button{width:54px;height:54px;padding:0;border-radius:50%;display:grid;place-items:center}#tour svg{width:24px;height:24px}
+#tourPause .los,#tourPause[aria-pressed=true] .halt{display:none}#tourPause[aria-pressed=true] .los{display:block}
+.tour #ziel,.tour .stick,.tour #bDucken{display:none}
 @media(max-height:480px){.stick{width:108px;height:108px;bottom:max(14px,env(safe-area-inset-bottom))}#tat{bottom:24px}}
 @media(hover:hover) and (pointer:fine){.stick{opacity:.55}}
 @media(max-width:560px){.kurz span{display:none}.oben button{padding:0 12px}}
@@ -83,16 +82,17 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <div id="hud" hidden>
   <div class="oben">
     <button id="bMenue" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menue"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg></button>
-    <button id="raum" aria-label="Grundriss öffnen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 2h16v16H2zM9 2v6M9 12v6M9 10h9"/></svg><span id="raumname">Eingang</span></button>
     <span class="luft"></span>
-    <button id="bNotiz" aria-pressed="false">Notizen</button>
-    <button id="bLicht">Ansicht</button>
     <button id="bVr" hidden>VR</button>
   </div>
   <div class="stick" id="sl" aria-label="Laufen"><i></i></div>
   <div class="stick" id="sr" aria-label="Umsehen" hidden><i></i></div>
   <button id="bDucken" aria-pressed="false" hidden>Ducken</button>
-  <div id="tour" role="status" hidden><p><b id="tourOrt"></b><span id="tourNr"></span></p><p id="tourText"></p><div class="zeile"><button id="tourPause">Pause</button><button id="tourWeiter">Nächster</button><button id="tourEnde">Beenden</button></div></div>
+  <div id="tour" role="group" aria-label="Rundgang" hidden>
+    <button id="tourPause" aria-label="Pause" aria-pressed="false"><svg class="halt" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg><svg class="los" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <button id="tourWeiter" aria-label="Nächster Raum"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10.5 8L5 20zM16.5 4.5H19.5v15H16.5z"/></svg></button>
+    <button id="tourEnde" aria-label="Rundgang beenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   <button id="tat" hidden></button>
 </div>
 <div id="schleier" hidden></div>
@@ -100,10 +100,13 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
   <div class="kopf"><h2>Menü</h2><button data-zu>Schließen</button></div>
   <button id="bTour" class="haupt">Rundgang starten</button>
   <p class="hinweis">Geht von allein durch alle Räume und zeigt in jedem etwas.</p>
-  <button class="wahl" role="switch" aria-checked="false" data-schalter="kopfStick"><span>Kopf Stick<small>Zweiter Stick rechts zum Umsehen</small></span><i></i></button>
+  <button class="wahl" role="switch" aria-checked="false" data-schalter="kopfStick"><span>Kopf Stick<small>Rechts umsehen, links auch seitwärts gehen</small></span><i></i></button>
   <button class="wahl" role="switch" aria-checked="false" data-schalter="ducken"><span>Knopf zum Ducken<small>Zeigt rechts unten einen Knopf</small></span><i></i></button>
   <button class="wahl" role="switch" aria-checked="false" data-schalter="tippen"><span>Antippen zum Hingehen<small>Tippe auf den Boden, Türen öffnen sich selbst</small></span><i></i></button>
   <button class="wahl" role="switch" aria-checked="false" data-schalter="geist"><span>Hindernisse ignorieren<small>Durch Wände und Möbel laufen</small></span><i></i></button>
+  <button class="wahl" id="raum"><span>Karte<small>Du bist hier: <span id="raumname">Eingang</span></small></span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6-6 6"/></svg></button>
+  <button class="wahl" id="bNotiz" aria-pressed="false"><span><span id="notizTitel">Notizen</span><small id="notizStand">Stelle im Haus markieren und aufschreiben</small></span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6-6 6"/></svg></button>
+  <button class="wahl" id="bLicht"><span>Ansicht<small>Tageszeit, Lampen und Wandfarbe im Bad</small></span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6-6 6"/></svg></button>
 </nav>
 <section class="blatt" id="plan" hidden aria-label="Grundriss">
   <div class="kopf"><h2>Wohin möchtest du?</h2><button data-zu>Schließen</button></div>
@@ -131,7 +134,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
   <textarea id="export" readonly hidden style="margin-top:12px" aria-label="Alle Notizen als Text"></textarea>
 </section>
 <div id="meldung" role="status" hidden></div>
-<div id="start"><div><h1>Euer Haus, begehbar</h1><p>Links laufen, zum Umsehen übers Bild wischen. Türen öffnest du mit einem Tipp. Am Computer gehen auch WASD und die Maus. Einen geführten Rundgang findest du im Menü oben links.</p><button id="los" disabled>Lädt …</button> <button id="losVr" hidden>In VR betreten</button><p id="vrHilfe" hidden>In der Brille: frei umhergehen oder linken Stick halten, zielen und loslassen zum Springen. Rechter Stick dreht. Trigger oder Griff bedient Türen, Schubladen und Lichtschalter.</p></div></div>
+<div id="start"><div><h1>Euer Haus, begehbar</h1><p>Mit dem Stick gehst du vor und zurück und drehst dich nach links und rechts. Zum freien Umsehen wischst du übers Bild. Türen öffnest du mit einem Tipp. Am Computer gehen auch WASD und die Maus. Einen geführten Rundgang findest du im Menü oben links.</p><button id="los" disabled>Lädt …</button> <button id="losVr" hidden>In VR betreten</button><p id="vrHilfe" hidden>In der Brille: frei umhergehen oder linken Stick halten, zielen und loslassen zum Springen. Rechter Stick dreht. Trigger oder Griff bedient Türen, Schubladen und Lichtschalter.</p></div></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

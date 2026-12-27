@@ -1,19 +1,19 @@
 // Geführter Rundgang: Stationen in Laufreihenfolge. steh = [x, z], blick = Punkt, auf = Teile (Nummer in haus.json) oder Türen (Name), die gezeigt werden
 const EG = 0, OG = 3.06;
 export const STATIONEN = [
-  { ort:'Flur', text:'Willkommen. Hinter den schmalen Türen rechts sitzen Hausanschluss und Zählerschrank.', y:EG, steh:[2.85, 8.9], auf:['Zählerschrank', 'Zählerschrank rechts'] },
-  { ort:'Gäste-WC', text:'Handwaschbecken mit 45 cm Breite auf einem schmalen Schrank mit einer Tür.', y:EG, steh:[1.45, 9.95], auf:[50] },
-  { ort:'HWR', text:'Waschmaschine und Trockner. Die Klappe unten ist für den Saugroboter.', y:EG, steh:[1.45, 7.3], auf:[51, 52] },
-  { ort:'Arbeiten', text:'Das Büro mit Schiebetürenschrank.', y:EG, steh:[5.9, 9.0], blick:[6.35, 1.25, 7.4], auf:[49] },
-  { ort:'Küche', text:'Der Kühlschrank ist eingebaut, daneben rollt das Kaffeebrett heraus.', y:EG, steh:[3.1, 2.2], auf:[23, 'Kaffeebrett'] },
-  { ort:'Wohnen', text:'Die Wohnwand mit Schubladen und Klappe. Essen und Küche liegen im selben Raum zum Garten hin.', y:EG, steh:[5.7, 4.5], blick:[4.2, 1.05, 5.6], auf:[38] },
-  { ort:'Schlafzimmer', text:'Eckschrank mit graugrünen Fronten. Beide Ecktüren gehen nach außen auf.', y:OG, steh:[2.0, 2.65], auf:[64, 70] },
-  { ort:'Schlafzimmer', text:'In der Ecke am Kniestock steht die Kommode mit drei Schubladen.', y:OG, steh:[1.1, 1.5], blick:[.4, OG + .6, .77], auf:['Kommode'] },
-  { ort:'Kinderzimmer 2', text:'Kinderzimmer zum Garten mit Kleiderschrank.', y:OG, steh:[5.2, 3.4], auf:[71, 72] },
-  { ort:'Kinderzimmer 1', text:'Das größere Kinderzimmer zur Straße.', y:OG, steh:[5.2, 7.4], auf:[74] },
-  { ort:'Bad', text:'Zwei Becken mit 60 cm Breite. Unter der Platte sind vier Auszüge, im Spiegelschrank ist Stauraum.', y:OG, steh:[2.7, 8.4], blick:[1.5, OG + .85, 8.4], auf:[77, 79, 80] },
-  { ort:'Bad', text:'Die Badewanne ist 180 mal 80 cm groß und liegt am Fenster.', y:OG, steh:[2.2, 8.7], blick:[3.4, OG + .3, 9.4], auf:[] },
-  { ort:'Dachboden', text:'Über die Luke im Flur geht es auf den Dachboden. In der Mitte kann man bequem stehen.', dach:true },
+  { ort:'Flur', y:EG, steh:[2.85, 8.9], auf:['Zählerschrank', 'Zählerschrank rechts'] },
+  { ort:'Gäste-WC', y:EG, steh:[1.45, 9.95], auf:[50] },
+  { ort:'HWR', y:EG, steh:[1.45, 7.3], auf:[51, 52] },
+  { ort:'Arbeiten', y:EG, steh:[5.9, 9.0], blick:[6.35, 1.25, 7.4], auf:[49] },
+  { ort:'Küche', y:EG, steh:[3.1, 2.2], auf:[23, 'Kaffeebrett'] },
+  { ort:'Wohnen', y:EG, steh:[5.7, 4.5], blick:[4.2, 1.05, 5.6], auf:[38] },
+  { ort:'Schlafzimmer', y:OG, steh:[2.0, 2.65], auf:[64, 70] },
+  { ort:'Schlafzimmer', y:OG, steh:[1.1, 1.5], blick:[.4, OG + .6, .77], auf:['Kommode'] },
+  { ort:'Kinderzimmer 2', y:OG, steh:[5.2, 3.4], auf:[71, 72] },
+  { ort:'Kinderzimmer 1', y:OG, steh:[5.2, 7.4], auf:[74] },
+  { ort:'Bad', y:OG, steh:[2.7, 8.4], blick:[1.5, OG + .85, 8.4], auf:[77, 79, 80] },
+  { ort:'Bad', y:OG, steh:[2.2, 8.7], blick:[3.4, OG + .3, 9.4], auf:[] },
+  { ort:'Dachboden', dach:true },
 ];
 
 // h: geheZu(punkt) -> Promise, schauen(punkt) -> Promise, teileVon(liste), warten(s), steigen(hoch), anfang(), melden(station, nr, anzahl), ende(fertig)

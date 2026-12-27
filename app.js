@@ -37,7 +37,8 @@ renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1;
 let dpr = Math.min(devicePixelRatio || 1, handy ? 2 : 1.75); renderer.setPixelRatio(dpr);
 const szene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(68, 1, .04, 140); kamera.rotation.order = 'YXZ';
 const rig = new THREE.Group(); rig.add(kamera); szene.add(rig); let vr = null; const inVr = () => renderer.xr.isPresenting; // am Bildschirm steht das Rig auf null
-function groesse() { if (renderer.xr.isPresenting) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); kamera.aspect = w/h; kamera.fov = w < h ? 78 : 64; kamera.updateProjectionMatrix(); }
+const zielFov = () => { const hoch = innerWidth < innerHeight; return document.body.classList.contains('tour') ? (hoch ? 104 : 82) : hoch ? 78 : 64; }; // im Rundgang Weitwinkel, sonst sieht man auf dem Handy zu wenig
+function groesse() { if (renderer.xr.isPresenting) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); kamera.aspect = w/h; kamera.fov = zielFov(); kamera.updateProjectionMatrix(); }
 addEventListener('resize', groesse); groesse();
 
 // ---------- gemeinsame Shaderwerte
@@ -328,7 +329,7 @@ function notizenZeichnen() {
     const li = document.createElement('li'), nr = document.createElement('b'), mi = document.createElement('div'), p = document.createElement('p'), kl = document.createElement('small'), kn = document.createElement('div'); nr.textContent = i+1; p.textContent = n.text; kl.textContent = `${n.raum}, ${n.flaeche}`; mi.append(p, kl);
     const mach = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; kn.append(b); }; mach('Hin', () => { hin(n); blattZu(); }); mach('Ändern', () => schreiben(n)); li.append(nr, mi, kn); ul.append(li);
   });
-  $('leer').hidden = neu.length > 0; $('kopieren').hidden = !neu.length; $('bNotiz').textContent = neu.length ? `Notizen ${neu.length}` : 'Notizen';
+  $('leer').hidden = neu.length > 0; $('kopieren').hidden = !neu.length; $('notizTitel').textContent = neu.length ? `Notizen (${neu.length})` : 'Notizen';
 }
 function hin(n) { [pos.x, pos.y, pos.z] = n.stand; pos.gier = n.blick[0]; pos.nick = n.blick[1]; sofort = true; }
 function schreiben(n, h) {
@@ -369,15 +370,15 @@ const tour = tourBauen({
   geheZu:p => geheZu(p, { tempo:1.5, tour:true }), schauen, warten, teileVon, steigen, abbrechen:() => { if (gang?.tour) gangEnde(false); }, oben:() => pos.y > 5, unterbrochen:() => tour.pause || tourHalt,
   mitte:l => { const b = new THREE.Box3(); for (const t of l) for (const k of t.ks || [t.k]) b.expandByObject(k); return b.getCenter(new THREE.Vector3()).toArray(); },
   async anfang() { modus(false); blattZu(); if (pos.y > 5) await steigen(false); nach('strasse'); pos.x = 2.95; pos.z = 13.2; pos.gier = 0; await warten(.8); },
-  melden(s, n, von) { $('tour').hidden = false; $('tourOrt').textContent = s.ort; $('tourText').textContent = s.text; $('tourNr').textContent = `${n} von ${von}`; tourKnopf(); },
+  melden() { $('tour').hidden = false; tourKnopf(); },
   ende(fertig) { $('tour').hidden = true; document.body.classList.remove('tour'); if (gang?.tour) gangEnde(false); melde(fertig ? 'Das war der Rundgang. Schau dich gern weiter um' : 'Rundgang beendet'); },
 });
-let tourHalt = false; const tourKnopf = () => { $('tourPause').textContent = tour.pause ? 'Weiter' : 'Pause'; };
+let tourHalt = false; const tourKnopf = () => { $('tourPause').setAttribute('aria-pressed', tour.pause); $('tourPause').setAttribute('aria-label', tour.pause ? 'Rundgang fortsetzen' : 'Pause'); };
 const tourAnhalten = an => { if (!tour.laeuft || steigt) return; tourHalt = an; tour.anhalten(an); if (an && gang?.tour) gangEnde(false); tourKnopf(); };
 $('bTour').onclick = () => { if (steigt) return; document.body.classList.add('tour'); tour.start(); };
 $('tourPause').onclick = () => tourAnhalten(!tour.pause); $('tourWeiter').onclick = () => { tourHalt = false; tour.weiter(); tourKnopf(); }; $('tourEnde').onclick = () => tour.stopp();
-function modus(an) { notizModus = an; document.body.classList.toggle('notiz', an); $('bNotiz').setAttribute('aria-pressed', an); zielZeit = 0; }
-$('bNotiz').onclick = () => { if (!notizModus) { modus(true); melde('Schau auf eine Stelle und tippe „Notiz hier“'); } else $('sammlung').hidden ? blatt('sammlung') : blattZu(); };
+function modus(an) { notizModus = an; document.body.classList.toggle('notiz', an); $('bNotiz').setAttribute('aria-pressed', an); $('notizStand').textContent = an ? 'Notizmodus ist an, hier geht es zur Liste' : 'Stelle im Haus markieren und aufschreiben'; zielZeit = 0; }
+$('bNotiz').onclick = () => { if (!notizModus) { if (tour.laeuft) tour.stopp(); blattZu(); modus(true); melde('Schau auf eine Stelle und tippe „Notiz hier“'); } else $('sammlung').hidden ? blatt('sammlung') : blattZu(); };
 $('beenden').onclick = () => { modus(false); blattZu(); };
 function planZeichnen() {
   const da = raumVon(pos.x, pos.y, pos.z); $('plaene').innerHTML = [['Erdgeschoss', ['wohnen','flur','arbeit','wc','hwr']], ['Obergeschoss', ['eltern','kind2','flurO','kind','bad']]].map(([t, rs], e) => {
@@ -414,13 +415,15 @@ function bild(t, frame) {
   const xrAn = inVr(); if (xrAn && !vr.schritt(t, dt, frame)) return;
   if (!xrAn && !(blattOffen && tour.laeuft)) gangSchritt(dt);
   if (!blattOffen && !xrAn && !gesperrt) {
-    let vx = tot(L.x) + gx + (tasten.KeyD||0) - (tasten.KeyA||0), vz = tot(L.y) + gy + (tasten.KeyS||tasten.ArrowDown||0) - (tasten.KeyW||tasten.ArrowUp||0); const l = Math.hypot(vx, vz); if (l > 1) { vx /= l; vz /= l; } if (l > .15 && gang) { if (gang.tour) tourAnhalten(true); else gangEnde(false); } else if (l > .15 && tour.laeuft && !tour.pause) tourAnhalten(true);
+    const dreh = menue.kopfStick ? 0 : tot(L.x); // ohne Kopf Stick dreht der linke Stick den Blick, vor und zurück ist gehen
+    let vx = (menue.kopfStick ? tot(L.x) : 0) + gx + (tasten.KeyD||0) - (tasten.KeyA||0), vz = tot(L.y) + gy + (tasten.KeyS||tasten.ArrowDown||0) - (tasten.KeyW||tasten.ArrowUp||0); const l = Math.hypot(vx, vz); if (l > 1) { vx /= l; vz /= l; } const will = Math.max(l, Math.abs(dreh)); if (will > .15 && gang) { if (gang.tour) tourAnhalten(true); else gangEnde(false); } else if (will > .15 && tour.laeuft && !tour.pause) tourAnhalten(true);
     const v = (letzterRaum === 'aussen' ? 3.4 : 2.1)*(geduckt ? .55 : 1), g = 1 - Math.exp(-dt*11); vL[0] += (vx*v - vL[0])*g; vL[1] += (vz*v - vL[1])*g;
     const s = Math.sin(pos.gier), c = Math.cos(pos.gier); if (Math.hypot(...vL) > .02) gehe((vL[0]*c + vL[1]*s)*dt, (-vL[0]*s + vL[1]*c)*dt);
-    const q = a => a*Math.abs(a); pos.gier -= (q(tot(R.x) + rx) *2.6 + ((tasten.ArrowRight||0) - (tasten.ArrowLeft||0))*1.8)*dt; pos.nick = klemm(pos.nick - q(tot(R.y) + ry)*1.8*dt, -1.35, 1.35);
+    const q = a => a*Math.abs(a); pos.gier -= (q(tot(R.x) + rx) *2.6 + q(dreh)*2.1 + ((tasten.ArrowRight||0) - (tasten.ArrowLeft||0))*1.8)*dt; pos.nick = klemm(pos.nick - q(tot(R.y) + ry)*1.8*dt, -1.35, 1.35);
   }
   if (xrAn) hoehe = pos.y + AUGE; else if (sofort) hoehe = pos.y + augenhoehe(); else hoehe += (pos.y + augenhoehe() - hoehe)*(1 - Math.exp(-dt*(steigt ? 16 : 12)));
-  if (!xrAn) { kamera.position.set(pos.x, hoehe, pos.z); kamera.rotation.set(pos.nick, pos.gier, 0); } himmel.position.copy(xrAn ? vr.kopf : kamera.position);
+  if (!xrAn) { const f = zielFov(); if (Math.abs(kamera.fov - f) > .05) { kamera.fov += (f - kamera.fov)*(1 - Math.exp(-dt*4)); kamera.updateProjectionMatrix(); }
+    kamera.position.set(pos.x, hoehe, pos.z); kamera.rotation.set(pos.nick, pos.gier, 0); } himmel.position.copy(xrAn ? vr.kopf : kamera.position);
   const r = raumVon(pos.x, pos.y, pos.z); if (r !== letzterRaum || !bild.n) { letzterRaum = r; bild.n = 1; $('raumname').textContent = r === 'aussen' ? (pos.z < 0 ? 'Garten' : 'Vor dem Haus') : RAEUME[r][0]; }
   zielExpo = expo(r); renderer.toneMappingExposure = sofort ? zielExpo : renderer.toneMappingExposure * Math.pow(zielExpo/renderer.toneMappingExposure, 1 - Math.exp(-dt*3)); sofort = false;
   for (const d of tueren) if (Math.abs(d.auf - d.ist) > .001) { if (d.luke) d.ist = d.ist + klemm(d.auf - d.ist, -dt/2.3, dt/2.3); else d.ist += (d.auf - d.ist)*(1 - Math.exp(-dt*6)); stelle(d); }
