@@ -8,12 +8,12 @@ class Bau:
     def __init__(s): s.F=[]; s.T=[None]; s.piv=[None]; s.col=[]; s.mods={}; s.prox=[]; s.raum='kueche'; s.k=0
     def teil(s,name,typ,piv,**k): s.T.append({'name':name,'room':s.raum,'pivot':[round(float(x),4) for x in piv],'typ':typ,**k}); return len(s.T)-1
     # allgemeines Viereck p00,p10,p11,p01. ref = Lichtfleck einer anderen Flaeche uebernehmen
-    def q(s,m,p00,p10,p11,p01,tid=0,art='egM',hin=None,dicht=None,ref=None,dreh=0,poly=None,occ=1,nn=None):
+    def q(s,m,p00,p10,p11,p01,tid=0,art='egM',hin=None,dicht=None,ref=None,dreh=0,poly=None,occ=1,nn=None,bezug=None):
         P=[np.array(x,float) for x in(p00,p10,p11,p01)]; n=np.cross(P[1]-P[0],P[3]-P[0])
         if np.linalg.norm(n)<1e-9: n=np.cross(P[2]-P[1],P[3]-P[1])
         if np.linalg.norm(n)<1e-9: return len(s.F)-1
         if hin is not None and n@np.array(hin,float)<0: P=[P[0],P[3],P[2],P[1]]; n=-n; poly=[(b,a) for a,b in poly][::-1] if poly else None; dreh=1-dreh
-        s.F.append(dict(m=m,P=P,n=n/np.linalg.norm(n),tid=tid,art=art,raum=s.raum,d=dicht,ref=ref,dreh=dreh,poly=poly,occ=occ,nn=nn)); return len(s.F)-1
+        s.F.append(dict(m=m,P=P,n=n/np.linalg.norm(n),tid=tid,art=art,raum=s.raum,d=dicht,ref=ref,dreh=dreh,poly=poly,occ=occ,nn=nn,bz=bezug)); return len(s.F)-1
     # Rechteck senkrecht zu einer Achse
     def r(s,m,ax,c,a,b,vz,**k): # ax 0:x (a=z,b=y) 1:y (a=x,b=z) 2:z (a=x,b=y)
         if ax==0: p=[(c,b[0],a[0]),(c,b[0],a[1]),(c,b[1],a[1]),(c,b[1],a[0])]; h=(vz,0,0)
@@ -140,7 +140,7 @@ class Bau:
             for a,c in ec:
                 p=bil(P,np.array(a,float),np.array(c,float)); g[0].append(p-piv); g[1].append(q['n'] if q['nn'] is None else q['nn'])
                 # Weltbezug, damit Muster ueber Teilflaechen durchlaufen
-                u,v=p@du,p@dv; g[2].append((v,u) if q['dreh'] else (u,v)); g[3].append(fleck(q['ref']) if q['ref'] is not None else ((2/G,2/G) if q['art'] in('ext','innen') else fleck(i,a,c)))
+                bz=q['bz']; pb=p-np.array(bz,float) if bz else p; u,v=pb@du,pb@dv; g[2].append((v,u) if q['dreh'] else (u,v)); g[3].append(fleck(q['ref']) if q['ref'] is not None else ((2/G,2/G) if q['art'] in('ext','innen') else fleck(i,a,c)))
             g[4]+=[[b,b+k,b+k+1] for k in range(1,len(ec)-1)]
         for (art,raum,tid,m,ref),(P,N,I) in s.mods.items():
             g=NO.setdefault((art,raum,tid),{}).setdefault(m,[[],[],[],[],[]]); piv=np.array(s.T[tid]['pivot']) if tid else 0; b=len(g[0]); g[0]+=[p-piv for p in P]; g[1]+=list(N); g[2]+=[(p[0],p[2]) if abs(n[1])>.7 else (p[0]+p[2],p[1]) for p,n in zip(P,N)]; uv=fleck(ref) if ref is not None else (2/G,2/G); g[3]+=[uv]*len(P); g[4]+=[[b+x for x in t] for t in I]

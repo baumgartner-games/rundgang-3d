@@ -24,17 +24,17 @@ for r in range(8):
 boden=ziel(B,(181,157,128),.82); sp('boden_eiche',boden,86); print('boden',B.shape)
 g=B.mean(2,keepdims=True); d=ziel(np.repeat(g,3,2),(112,104,97),1.25); sp('boden_grau',d[:, :],80)
 # ---- Eiche und Nussbaum als Stabplatte aus denselben Dielen
-def stab(rgb,kon,seed,fug):
-    r=np.random.default_rng(seed); H,W=1024,2048; n=16; h=H//n; a=np.zeros((H,W,3),f)
+def stab(rgb,kon,seed,fug,n=16,lang=(420,760),hh=44):
+    r=np.random.default_rng(seed); H,W=1024,2048; h=H//n; a=np.zeros((H,W,3),f)
     for i in range(n):
         x=0; z=np.zeros((h,W,3),f)
         while x<W:
-            l=int(r.integers(420,760)); l=W-x if W-x-l<300 else l; p=P[int(r.integers(6))]; y=int(r.integers(0,PH-44)); l0=min(l,PW-1); x0=int(r.integers(0,PW-l0)); s=cv2.resize(p[y:y+44,x0:x0+l0],(l,h),interpolation=cv2.INTER_CUBIC)
+            l=int(r.integers(*lang)); l=W-x if W-x-l<300 else l; p=P[int(r.integers(6))]; y=int(r.integers(0,PH-hh)); l0=min(l,PW-1); x0=int(r.integers(0,PW-l0)); s=cv2.resize(p[y:y+hh,x0:x0+l0],(l,h),interpolation=cv2.INTER_CUBIC)
             if r.random()<.5: s=s[:,::-1]
             s=(s/s.reshape(-1,3).mean(0))*p.reshape(-1,3).mean(0)*(1+r.uniform(-.09,.09)); z[:,x:x+l]=s; z[:,x:x+1]*=fug; x+=l
         z[:1]*=fug; a[i*h:(i+1)*h]=np.roll(z,int(r.integers(W)),1)
-    a=a.mean(2,keepdims=True)*.7+a*.3; return ziel(a,rgb,kon)
-sp('platte_eiche',stab((186,146,102),.6,3,.88),85); sp('platte_nuss',stab((104,73,53),.8,5,.82),85)
+    g_=.7 if n==16 else .15; a=a.mean(2,keepdims=True)*g_+a*(1-g_); return ziel(a,rgb,kon)
+sp('platte_eiche',stab((181,157,128),.78,3,.72,8,(820,1300),104),85); sp('platte_nuss',stab((104,73,53),.8,5,.82),85)
 # ---- gefleckte Platte: aus dem Musterfoto nahtlos zusammengesetzt
 q=np.array([(292,560),(1218,690),(1030,1935),(110,1745)],f); w,h=470,612
 t=cv2.warpPerspective(cv2.imread(U+'82f7539e-image.jpg'),cv2.getPerspectiveTransform(q,np.array([(0,0),(w,0),(w,h),(0,h)],f)),(w,h),flags=cv2.INTER_AREA); t=flach(t,45)
