@@ -24,7 +24,7 @@ const PLATTEN = { gefleckt:['Gefleckt', 'wie bisher', 'platte_gefleckt', [.8,.8]
 const BALKEN = { sand:['Sandgrau', 0xb3a89b], weiss:['Weiß', 0xefede8], anthrazit:['Anthrazit', 0x34383a], gruen:['Grün', 0x56635a], blau:['Blau wie heute', 0x3c6480] };
 const FASSUNGEN = { plan:'Euer Plan', vorschlag:'Mein Vorschlag' };
 const menue = { kopfStick:0, ducken:0, tippen:0, geist:0 }; // Schalter im Menü, alle anfangs aus
-const zustand = { zeit:'tag', ober:'gruen', rueckwand:'marmor', fassung:'plan', platte:{ plan:'eiche', vorschlag:'travertin' }, lampen:{ kueche:1, essen:1, unterbau:1 }, hoch:'gruen', balken:'sand', essboden:'eiche', stein:'weiss' };
+const zustand = { zeit:'tag', unten:'sand', haenge:'sand', rueckwand:'marmor', fassung:'plan', platte:{ plan:'eiche', vorschlag:'travertin' }, lampen:{ kueche:1, essen:1, unterbau:1 }, hoch:'gruen', balken:'sand', essboden:'eiche', stein:'weiss' };
 const pos = { x:3.35, y:0, z:3.75, gier:.49, nick:-.14 };
 
 ''')
@@ -80,7 +80,7 @@ async function fassungSetzen(n) {
 }
 // ---------- Spiegelungs-Sonden
 const pm = new THREE.PMREMGenerator(renderer), wuerfel = new THREE.WebGLCubeRenderTarget(128, { type:THREE.HalfFloatType }), wk = new THREE.CubeCamera(.05, 120, wuerfel); let offen = [];
-const lichtKey = () => [zustand.zeit, zustand.platte[V.name], zustand.hoch, zustand.ober, zustand.rueckwand, zustand.balken, zustand.essboden, zustand.stein, ...Object.values(zustand.lampen)].join();
+const lichtKey = () => [zustand.zeit, zustand.platte[V.name], zustand.hoch, zustand.unten, zustand.haenge, zustand.rueckwand, zustand.balken, zustand.essboden, zustand.stein, ...Object.values(zustand.lampen)].join();
 function sondeRendern(r) {
   const s = sonden[r]; if (!s) return; const key = lichtKey(), da = s.merk.get(key); if (da) { s.rt = da; for (const m of s.mats) m.envMap = da.texture; return; } const weg = [];
   for (const m of meshes) if (m.visible && /^(mod|glas|innen)$/.test(m.userData.art)) { m.visible = false; weg.push(m); }
@@ -170,7 +170,7 @@ const jede = (n, f) => { for (const m of V.stoffe[n] || []) f(m); };
 function tauschen() {
   const p = PLATTEN[zustand.platte[V.name]]; const wie = m => { const t = p[3] ? texFertig[p[2]] : null; if (!!m.map !== !!t) m.needsUpdate = true; m.map = t; m.color.set(t ? 0xffffff : p[2]); m.roughness = p[4]; }; jede('platte', wie);
   if (V.name !== 'plan') return;
-  for (const [n, k] of [['front_h', 'hoch'], ['front_o', 'ober']]) jede(n, m => m.color.set(zustand[k] === 'gruen' ? 0x56635a : 0xb3a89b));
+  for (const [n, k] of [['front_h', 'hoch'], ['front_o', 'haenge'], ['front_u', 'unten']]) jede(n, m => m.color.set(zustand[k] === 'gruen' ? 0x56635a : 0xb3a89b));
   jede('fliese_m', m => { if (zustand.rueckwand === 'platte') return wie(m); if (!m.map) m.needsUpdate = true; m.map = texFertig.fliese_marmor_gross; m.color.set(0xffffff); m.roughness = .12; }); jede('backstein', m => { m.map = texFertig[zustand.stein === 'rot' ? 'backstein' : 'backstein_weiss']; });
   jede('balken', m => m.color.set(BALKEN[zustand.balken][1])); jede('boden_grau', m => { m.map = texFertig[zustand.essboden === 'grau' ? 'boden_grau' : 'boden_eiche']; });
 }
@@ -184,7 +184,7 @@ zw("function bedienung()","const stelle = d","""function bedienung() {
   knoepfe('gZeit', [['tag','Tag'],['abend','Abend'],['nacht','Nacht']], k => zustand.zeit === k, k => { zustand.zeit = k; lichtSetzen(); });
   knoepfe('gLampen', [['kueche','Küche'],['essen','Esstisch'],['unterbau','Licht über der Arbeitsplatte']], k => zustand.lampen[k], k => { zustand.lampen[k] = zustand.lampen[k] ? 0 : 1; lichtSetzen(); });
   $('nurPlan').hidden = V.name !== 'plan'; const wahl = (id, f, l) => knoepfe(id, l, k => zustand[f] === k, k => { zustand[f] = k; tauschen(); lichtSetzen(); });
-  wahl('gHoch', 'hoch', [['gruen','Grün'],['sand','Sandgrau']]); wahl('gOber', 'ober', [['gruen','Grün'],['sand','Sandgrau']]); wahl('gSpiegel', 'rueckwand', [['marmor','Marmor'],['platte','Wie Arbeitsplatte']]); wahl('gBalken', 'balken', Object.entries(BALKEN).map(([k, b]) => [k, b[0]])); wahl('gEssboden', 'essboden', [['eiche','Eiche wie Küche'],['grau','Grau wie heute']]); wahl('gStein', 'stein', [['weiss','Weiß'],['rot','Rotbraun']]);
+  wahl('gHoch', 'hoch', [['gruen','Grün'],['sand','Sandgrau']]); wahl('gOber', 'haenge', [['sand','Sandgrau'],['gruen','Grün']]); wahl('gUnten', 'unten', [['sand','Sandgrau'],['gruen','Grün']]); wahl('gSpiegel', 'rueckwand', [['marmor','Marmor'],['platte','Wie Arbeitsplatte']]); wahl('gBalken', 'balken', Object.entries(BALKEN).map(([k, b]) => [k, b[0]])); wahl('gEssboden', 'essboden', [['eiche','Eiche wie Küche'],['grau','Grau wie heute']]); wahl('gStein', 'stein', [['weiss','Weiß'],['rot','Rotbraun']]);
   knoepfe('gAlle', [['auf','Alles öffnen'],['zu','Alles schließen']], () => false, k => { for (const t of tueren) if (t.typ !== 'an') t.auf = k === 'auf' ? 1 : 0; });
 }
 """)
@@ -199,7 +199,7 @@ zw("let sicht = null","async function vrVorbereiten","const bedienbar = () => be
 zeile("  for (const zeit of ['abend', 'tag'])","  for (const zeit of ['abend', 'tag']) { zustand.zeit = zeit; for (const l in zustand.lampen) zustand.lampen[l] = 1; lichtSetzen(true); } Object.assign(zustand, JSON.parse(k)); lichtSetzen(true); // beide Lichtstimmungen vorab, damit der Schalter in der Brille nicht ruckelt")
 er("rig, pos, tueren, OG,","rig, pos, get tueren() { return tueren; }, OG,"); er("else if (z.luke) vrLuke(); else","else"); er("DECKE:5.66","DECKE:H"); er("sichtSetzen(''); sofort","sofort")
 zeile("  try { sicht = ")
-zeile("try { const a = JSON.parse(localStorage.getItem('augustfehn-ansicht-3'))","try { const a = JSON.parse(localStorage.getItem('augustfehn-ansicht-3')), g = { zeit:['tag','abend','nacht'], fassung:Object.keys(FASSUNGEN), hoch:['sand','gruen'], ober:['sand','gruen'], rueckwand:['marmor','platte'], balken:Object.keys(BALKEN), stein:['weiss','rot'], essboden:['grau','eiche'] }; if (a) { for (const k in g) if (g[k].includes(a[k])) zustand[k] = a[k]; for (const k in FASSUNGEN) if (PLATTEN[a.platte?.[k]]) zustand.platte[k] = a.platte[k]; for (const k in zustand.lampen) if (a.lampen && k in a.lampen) zustand.lampen[k] = a.lampen[k] ? 1 : 0; } } catch {}")
+zeile("try { const a = JSON.parse(localStorage.getItem('augustfehn-ansicht-3'))","try { const a = JSON.parse(localStorage.getItem('augustfehn-ansicht-3')), g = { zeit:['tag','abend','nacht'], fassung:Object.keys(FASSUNGEN), hoch:['sand','gruen'], unten:['sand','gruen'], haenge:['sand','gruen'], rueckwand:['marmor','platte'], balken:Object.keys(BALKEN), stein:['weiss','rot'], essboden:['grau','eiche'] }; if (a) { for (const k in g) if (g[k].includes(a[k])) zustand[k] = a[k]; for (const k in FASSUNGEN) if (PLATTEN[a.platte?.[k]]) zustand.platte[k] = a.platte[k]; for (const k in zustand.lampen) if (a.lampen && k in a.lampen) zustand.lampen[k] = a.lampen[k] ? 1 : 0; } } catch {}")
 er("laden().then(() => {","laden(zustand.fassung).then(() => {"); er("'Haus betreten'","'Küche betreten'"); zeile("  const hot = window.claude")
 er("im Haus markieren","in der Küche markieren")
 i=A.index("window.__haus = "); A=A[:i]+"window.__haus = { THREE, szene, kamera, renderer, get V() { return V; }, get meshes() { return meshes; }, get tueren() { return tueren; }, get sonden() { return sonden; }, get gang() { return gang; }, pos, zustand, nach, lichtSetzen, tauschen, bedienung, fassungSetzen, platteSetzen, stelle, expo, gehe, geheZu, tour, menue, menueAnwenden, modus, boden, stoesst, treffer, zielText, bild, bereit:() => !$('los').disabled, los };\n"
@@ -223,7 +223,7 @@ pe('  <button id="bTour" class="haupt">','  <div id="gFassung" role="group" aria
 i=P.rindex('  <button class="wahl" id="bLicht">'); P=P[:i]+P[P.index('\n',i)+1:]
 pe('Geht von allein durch alle Räume und zeigt in jedem etwas.','Geht von allein durch die Küche und öffnet die Schränke.'); pe('Stelle im Haus markieren','Stelle in der Küche markieren'); pe('<span id="raumname">Eingang','<span id="raumname">Küche'); pe('Tippe auf den Boden, Türen öffnen sich selbst','Tippe auf den Boden, dann gehst du dorthin'); pe('3D Ansicht des Hauses','3D Ansicht der Küche')
 i=P.index('  <div class="zeile" style="margin-top:14px"><button data-ort="strasse">'); P=P[:i]+P[P.index('\n',i)+1:]
-pe('<div class="gruppe"><h3>Wand an Dusche und WC</h3><div class="zeile" id="gDusche"></div></div>','<div id="nurPlan"><div class="gruppe"><h3>Hochschränke</h3><div class="zeile" id="gHoch"></div></div>\n  <div class="gruppe"><h3>Hängeschränke</h3><div class="zeile" id="gOber"></div></div>\n  <div class="gruppe"><h3>Fliesenspiegel</h3><div class="zeile" id="gSpiegel"></div></div>\n  <div class="gruppe"><h3>Balken und Pfosten</h3><div class="zeile" id="gBalken"></div></div>\n  <div class="gruppe"><h3>Boden im Essbereich</h3><div class="zeile" id="gEssboden"></div></div>\n  <div class="gruppe"><h3>Backsteintapete</h3><div class="zeile" id="gStein"></div></div></div>\n  <div class="gruppe"><h3>Türen und Schubladen</h3><div class="zeile" id="gAlle"></div></div>')
+pe('<div class="gruppe"><h3>Wand an Dusche und WC</h3><div class="zeile" id="gDusche"></div></div>','<div id="nurPlan"><div class="gruppe"><h3>Hochschränke</h3><div class="zeile" id="gHoch"></div></div>\n  <div class="gruppe"><h3>Unterschränke und Insel</h3><div class="zeile" id="gUnten"></div></div>\n  <div class="gruppe"><h3>Hängeschränke</h3><div class="zeile" id="gOber"></div></div>\n  <div class="gruppe"><h3>Fliesenspiegel</h3><div class="zeile" id="gSpiegel"></div></div>\n  <div class="gruppe"><h3>Balken und Pfosten</h3><div class="zeile" id="gBalken"></div></div>\n  <div class="gruppe"><h3>Boden im Essbereich</h3><div class="zeile" id="gEssboden"></div></div>\n  <div class="gruppe"><h3>Backsteintapete</h3><div class="zeile" id="gStein"></div></div></div>\n  <div class="gruppe"><h3>Türen und Schubladen</h3><div class="zeile" id="gAlle"></div></div>')
 pe('<section class="blatt" id="licht"','<section class="blatt" id="platten" hidden aria-label="Arbeitsplatte">\n  <div class="kopf"><h2>Arbeitsplatte</h2><button data-zu>Fertig</button></div>\n  <div id="gPlatten" role="group" aria-label="Arbeitsplatte wählen"></div>\n</section>\n<section class="blatt" id="licht"')
 pe('Euer Haus, begehbar','Eure neue Küche, begehbar'); pe('Türen öffnest du mit einem Tipp. Am Computer gehen auch WASD und die Maus. Einen geführten Rundgang findest du im Menü oben links.','Schränke, Backofen, Kochfeld und Wasserhahn gehen mit einem Tipp. Arbeitsplatten und meinen Gegenvorschlag findest du im Menü oben links.')
 open(R+'augustfehn/index.html','w').write(P)
