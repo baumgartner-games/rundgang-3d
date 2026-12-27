@@ -1,5 +1,5 @@
 import sys; from teile import *; from mats import alle; alle()
-mat('front_u','#56635a',.42); mat('front_h','#56635a',.42); [mat(n,'#b3a89b',.40) for n in('front_o',)]; mat('balken','#b3a89b',.6)
+mat('front_u','#56635a',.42); mat('front_h','#56635a',.42); mat('front_o','#56635a',.42); mat('balken','#b3a89b',.6)
 s=Bau(); huelle(s,dict(bodenK='boden_eiche',deckeK='decke',wandK='wandweiss',balken='balken',bodenE='boden_grau',deckeE='paneel_decke',wandE='tapete',wandR='tapete',rahmen='rahmen',tuer='tuerholz'))
 s.raum='kueche'; U='front_u'; O='front_o'; G_='griff'; X,N=(1,0,0),(0,0,1); g=dict(gm=G_)
 # ---- Hochschraenke
