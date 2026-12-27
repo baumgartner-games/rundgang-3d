@@ -8,11 +8,12 @@ const $ = i => document.getElementById(i);
 const OG = 9, AUGE = 1.66, RAD = .21, W = 4.25, H = 2.5; // x 0 = Fensterseite, x 4,25 = Türseite, z 0 = Wand mit Kochfeld, z 6,6 = Wand zum Wohnzimmer
 const RAEUME = { kueche:['Küche', [[0,W,0,2.7]], 0, H], essen:['Essbereich', [[0,W,2.7,6.7]], 0, H], wohnen:['Wohnzimmer', [[.3,W,6.7,9.4]], 0, H] };
 const SONDE = { kueche:[2.3,1.45,1.35], essen:[2.7,1.5,4.6], wohnen:[2.3,1.45,8] };
-const NAMEN = { platte:'Arbeitsplatte', boden_eiche:'Holzboden', boden_grau:'Boden im Essbereich', front_u:'Unterschrankfront', front_o:'Oberschrankfront', front_h:'Hochschrankfront', front_h_r:'Hochschrankfront', front_h_k:'Hochschrank', front_i:'Inselfront', wandweiss:'Küchenwand', decke:'Decke', paneel_decke:'Paneeldecke', paneel_wand:'Wandpaneel', tapete:'Tapete', wandwarm:'Wand', wandton:'Wand in Ton', balken:'Balken', kacheln:'Kacheln', schwarzglas:'Glasfläche schwarz', schwarzmatt:'Schwarzes Teil', furnier:'Holzfläche', lamelle:'Holzlamellen', buffet:'Holzmöbel', rahmen:'Holzrahmen', tuerholz:'Zimmertür', tuerglas:'Türglas', streifen:'Sofa', vorhang:'Vorhang', vorhang_hell:'Vorhang', tischdecke:'Tischdecke', weiss:'Weiße Fläche', licht:'Lampe', spot:'Deckenstrahler', led:'Lichtleiste', schalter:'Lichtschalter', griff:'Griff', messing:'Messing', leinen:'Stoff', innen:'Schrankinneres', screen:'Fernseher' };
+const NAMEN = { platte:'Arbeitsplatte', boden_eiche:'Holzboden', boden_grau:'Boden im Essbereich', front_u:'Unterschrankfront', front_o:'Oberschrankfront', front_h:'Hochschrankfront', fliese_m:'Fliesenspiegel', backstein:'Backsteintapete', handtuch:'Handtuch', silber:'Kaffeemaschine', front_i:'Inselfront', wandweiss:'Küchenwand', decke:'Decke', paneel_decke:'Paneeldecke', paneel_wand:'Wandpaneel', tapete:'Tapete', wandwarm:'Wand', wandton:'Wand in Ton', balken:'Balken', kacheln:'Kacheln', schwarzglas:'Glasfläche schwarz', schwarzmatt:'Schwarzes Teil', furnier:'Holzfläche', lamelle:'Holzlamellen', buffet:'Holzmöbel', rahmen:'Holzrahmen', tuerholz:'Zimmertür', tuerglas:'Türglas', streifen:'Sofa', vorhang:'Vorhang', vorhang_hell:'Vorhang', tischdecke:'Tischdecke', weiss:'Weiße Fläche', licht:'Lampe', spot:'Deckenstrahler', led:'Lichtleiste', schalter:'Lichtschalter', griff:'Griff', messing:'Messing', leinen:'Stoff', innen:'Schrankinneres', screen:'Fernseher' };
 const PLATTEN = { gefleckt:['Gefleckt', 'wie bisher', 'platte_gefleckt', [.8,.8], .38], eiche:['Eiche', 'passt zum Boden', 'platte_eiche', [2.4,1.2], .48], schiefer:['Schiefer', 'mein Tipp', 'platte_schiefer', [1.3,1.3], .5], nuss:['Nussbaum', 'dunkles Holz', 'platte_nuss', [2.4,1.2], .46], marmor:['Marmor hell', 'wie gezeichnet', 'platte_marmor', [1.6,1.6], .22], travertin:['Travertin', 'warmer Stein', 'platte_travertin', [1.5,1.5], .4], creme:['Cremeweiß', 'ruhig und hell', '#e6dfd1', null, .4], salbei:['Salbeigrün', 'Ton in Ton', '#8d9b86', null, .45] };
+const BALKEN = { sand:['Sandgrau', 0xb3a89b], weiss:['Weiß', 0xefede8], anthrazit:['Anthrazit', 0x34383a], gruen:['Grün', 0x56635a], blau:['Blau wie heute', 0x3c6480] };
 const FASSUNGEN = { plan:'Euer Plan', vorschlag:'Mein Vorschlag' };
 const menue = { kopfStick:0, ducken:0, tippen:0, geist:0 }; // Schalter im Menü, alle anfangs aus
-const zustand = { zeit:'tag', fassung:'plan', platte:{ plan:'gefleckt', vorschlag:'travertin' }, lampen:{ kueche:1, essen:1, unterbau:1 }, hoch:'sand', balken:'blau', essboden:'grau' };
+const zustand = { zeit:'tag', fassung:'plan', platte:{ plan:'gefleckt', vorschlag:'travertin' }, lampen:{ kueche:1, essen:1, unterbau:1 }, hoch:'gruen', balken:'sand', essboden:'eiche', stein:'rot' };
 const pos = { x:3.35, y:0, z:3.75, gier:.49, nick:-.14 };
 
 // ---------- Renderer
@@ -88,7 +89,7 @@ const texFertig = {}; // schon geladene Texturen, für den Wechsel ohne Warten
 async function flaeche(n, gr) { const t = await holTextur(n); t.repeat.set(1/gr[0], 1/gr[1]); texFertig[n] = t; return t; }
 async function laden(name) {
   const groessen = await (await fetch('groessen.json')).json(); summe = groessen[name]; geladen = 0; const alt = V;
-  const [g, h, him, ...lm] = await Promise.all([hole(`${name}.glb`, 'bin'), hole(`${name}.json`, 'json').then(async j => { await Promise.all([...Object.values(j.material).filter(m => m.tex).map(m => flaeche(m.tex, m.gr)), plattenBild(zustand.platte[name])]); return j; }), himmelU.t.value ? null : textur('../himmel.jpg', true, true), ...['tag','lampe','stimm'].map(k => textur(`${name}_${k}.jpg`, false))]);
+  const [g, h, him, ...lm] = await Promise.all([hole(`${name}.glb`, 'bin'), hole(`${name}.json`, 'json').then(async j => { await Promise.all([...Object.values(j.material).filter(m => m.tex).map(m => flaeche(m.tex, m.gr)), plattenBild(zustand.platte[name]), name === 'plan' && flaeche('backstein_hell', [1, 1])]); return j; }), himmelU.t.value ? null : textur('../himmel.jpg', true, true), ...['tag','lampe','stimm'].map(k => textur(`${name}_${k}.jpg`, false))]);
   if (him) { himmelU.t.value = him; him.wrapS = THREE.RepeatWrapping; him.generateMipmaps = false; him.minFilter = THREE.LinearFilter; }
   for (const t of lm) t.channel = 1; const glb = await new GLTFLoader().parseAsync(g, ''); await new Promise(r => setTimeout(r, 30));
   const v = { name, sonden:{}, meshes:[], tueren:[], teile:{}, innen:{}, lampenM:[], glueh:[], teilDaten:h.teile, schalter:h.schalter, kol:h.col, licht:h.licht, orte:h.orte, stationen:h.stationen, gruppe:glb.scene, stoffe:{} }; benutzen(v); szene.add(v.gruppe); v.gruppe.updateMatrixWorld(true);
@@ -104,7 +105,7 @@ async function laden(name) {
       if (mn === 'glas') { m.transparent = true; m.opacity = .10; m.color.set(0x222628); m.roughness = .02; m.depthWrite = false; m.side = THREE.DoubleSide; }
       if (/^(licht|spot|led)$/.test(mn)) { m.emissive.set(0xfff0d8); m.userData.lampe = mn === 'led' ? 'unterbau' : raum === 'kueche' ? 'kueche' : 'essen'; m.userData.stark = mn === 'licht' ? .55 : 1; lampenM.push(m); }
       if (mn === 'glut') { m.emissive.set(0xff2a08); m.color.set(0); glueh.push(m); } if (mn === 'anzeige') { m.emissive.set(0x9cc8ff); m.emissiveIntensity = .5; m.color.set(0); glueh.push(m); }
-      if (mn === 'wasser') { m.transparent = true; m.opacity = .5; m.depthWrite = false; } if (mn === 'glaeser') { m.transparent = true; m.opacity = .45; }
+      if (mn === 'wasser') { m.transparent = true; m.opacity = .5; m.depthWrite = false; } if (mn === 'glaeser' || mn === 'tassenglas') { m.transparent = true; m.opacity = mn === 'glaeser' ? .45 : .16; m.depthWrite = mn === 'glaeser'; }
       if (art === 'mod' || mn === 'blatt') m.side = THREE.DoubleSide; if (art === 'mod') m.envMapIntensity = 1.25; if (art === 'innen') m.envMapIntensity = .85;
       if (lm_) m.lightMap = lm_[0]; patch(m, raum, !!lm_, lm_ && lm_[1], false, lm_ && lm_[2]); (v.stoffe[mn] ||= []).push(m);
     }
@@ -131,7 +132,7 @@ async function fassungSetzen(n) {
 }
 // ---------- Spiegelungs-Sonden
 const pm = new THREE.PMREMGenerator(renderer), wuerfel = new THREE.WebGLCubeRenderTarget(128, { type:THREE.HalfFloatType }), wk = new THREE.CubeCamera(.05, 120, wuerfel); let offen = [];
-const lichtKey = () => [zustand.zeit, zustand.platte[V.name], zustand.hoch, zustand.balken, zustand.essboden, ...Object.values(zustand.lampen)].join();
+const lichtKey = () => [zustand.zeit, zustand.platte[V.name], zustand.hoch, zustand.balken, zustand.essboden, zustand.stein, ...Object.values(zustand.lampen)].join();
 function sondeRendern(r) {
   const s = sonden[r]; if (!s) return; const key = lichtKey(), da = s.merk.get(key); if (da) { s.rt = da; for (const m of s.mats) m.envMap = da.texture; return; } const weg = [];
   for (const m of meshes) if (m.visible && /^(mod|glas|innen)$/.test(m.userData.art)) { m.visible = false; weg.push(m); }
@@ -317,15 +318,15 @@ function nach(o) { const p = orte[o]; if (!p) return; gangEnde(false); pos.x = p
 $('plan').addEventListener('click', e => { const g = e.target.closest('[data-ort]'); if (g) { if (tour.laeuft) tour.stopp(); nach(g.dataset.ort); } }); $('plan').addEventListener('keydown', e => { if (e.key === 'Enter') { const g = e.target.closest('g[data-ort]'); if (g) nach(g.dataset.ort); } });
 function knoepfe(id, liste, an, f) { const d = $(id); d.innerHTML = liste.map(([k, t]) => `<button id="${id}-${k}" data-k="${k}">${t}</button>`).join(''); const z = () => d.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!an(b.dataset.k))); d.onclick = e => { const b = e.target.closest('button'); if (b) { f(b.dataset.k); z(); merken(); } }; z(); }
 const plattenBild = async k => { const p = PLATTEN[k]; return p[3] ? flaeche(p[2], p[3]) : null; };
-const jede = (n, f) => { for (const m of V.stoffe[n] || []) f(m); }, zeigen = (n, an) => { for (const m of meshes) if (m.userData.mat === n && m.userData.art === 'egM') m.visible = an; };
+const jede = (n, f) => { for (const m of V.stoffe[n] || []) f(m); };
 function tauschen() {
   const p = PLATTEN[zustand.platte[V.name]]; jede('platte', m => { const t = p[3] ? texFertig[p[2]] : null; if (!!m.map !== !!t) m.needsUpdate = true; m.map = t; m.color.set(t ? 0xffffff : p[2]); m.roughness = p[4]; });
   if (V.name !== 'plan') return;
-  const gruen = zustand.hoch === 'gruen'; zeigen('front_h', gruen); zeigen('front_h_r', !gruen); jede('front_h_k', m => m.color.copy(V.stoffe[gruen ? 'front_u' : 'front_o'][0].color));
-  jede('balken', m => m.color.set(zustand.balken === 'blau' ? 0x3c6480 : 0xefede8)); jede('boden_grau', m => { m.map = texFertig[zustand.essboden === 'grau' ? 'boden_grau' : 'boden_eiche']; });
+  jede('front_h', m => m.color.copy(V.stoffe[zustand.hoch === 'gruen' ? 'front_u' : 'front_o'][0].color)); jede('backstein', m => { m.map = texFertig[zustand.stein === 'rot' ? 'backstein' : 'backstein_hell']; });
+  jede('balken', m => m.color.set(BALKEN[zustand.balken][1])); jede('boden_grau', m => { m.map = texFertig[zustand.essboden === 'grau' ? 'boden_grau' : 'boden_eiche']; });
 }
 async function platteSetzen(k) { zustand.platte[V.name] = k; merken(); bedienung(); await plattenBild(k); if (zustand.platte[V.name] !== k) return; tauschen(); lichtSetzen(); }
-function merken() { try { localStorage.setItem('augustfehn-ansicht', JSON.stringify(zustand)); } catch {} }
+function merken() { try { localStorage.setItem('augustfehn-ansicht-2', JSON.stringify(zustand)); } catch {} }
 function bedienung() {
   $('gFassung').innerHTML = Object.entries(FASSUNGEN).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === V.name}">${t}</button>`).join('');
   const jetzt = zustand.platte[V.name]; $('platteStand').textContent = PLATTEN[jetzt][0]; const pl = $('gPlatten');
@@ -334,7 +335,7 @@ function bedienung() {
   knoepfe('gZeit', [['tag','Tag'],['abend','Abend'],['nacht','Nacht']], k => zustand.zeit === k, k => { zustand.zeit = k; lichtSetzen(); });
   knoepfe('gLampen', [['kueche','Küche'],['essen','Esstisch'],['unterbau','Licht über der Arbeitsplatte']], k => zustand.lampen[k], k => { zustand.lampen[k] = zustand.lampen[k] ? 0 : 1; lichtSetzen(); });
   $('nurPlan').hidden = V.name !== 'plan'; const wahl = (id, f, l) => knoepfe(id, l, k => zustand[f] === k, k => { zustand[f] = k; tauschen(); lichtSetzen(); });
-  wahl('gHoch', 'hoch', [['sand','Sandgrau'],['gruen','Grün']]); wahl('gBalken', 'balken', [['blau','Blau wie heute'],['weiss','Weiß']]); wahl('gEssboden', 'essboden', [['grau','Grau wie heute'],['eiche','Eiche wie Küche']]);
+  wahl('gHoch', 'hoch', [['gruen','Grün'],['sand','Sandgrau']]); wahl('gBalken', 'balken', Object.entries(BALKEN).map(([k, b]) => [k, b[0]])); wahl('gEssboden', 'essboden', [['eiche','Eiche wie Küche'],['grau','Grau wie heute']]); wahl('gStein', 'stein', [['rot','Rotbraun'],['hell','Hell']]);
   knoepfe('gAlle', [['auf','Alles öffnen'],['zu','Alles schließen']], () => false, k => { for (const t of tueren) if (t.typ !== 'an') t.auf = k === 'auf' ? 1 : 0; });
 }
 const stelle = d => { for (const k of d.ks || [d.k]) { if (d.weg) k.position.set(d.basis.x + d.weg[0]*d.ist, d.basis.y + d.weg[1]*d.ist, d.basis.z + d.weg[2]*d.ist); else k.rotation[d.achse] = d.w*d.ist; if (d.moebel) k.updateMatrixWorld(true); } if (d.moebel) { const v = d.ist > .004; for (const o of d.in) o.visible = v; innenZeigen(d.raum); } };
@@ -375,7 +376,7 @@ async function vrVorbereiten() {
 }
 // ---------- Start
 addEventListener('error', e => { if ($('start') && !$('start').classList.contains('weg')) $('los').textContent = 'Fehler beim Laden, bitte neu öffnen'; });
-try { const a = JSON.parse(localStorage.getItem('augustfehn-ansicht')), g = { zeit:['tag','abend','nacht'], fassung:Object.keys(FASSUNGEN), hoch:['sand','gruen'], balken:['blau','weiss'], essboden:['grau','eiche'] }; if (a) { for (const k in g) if (g[k].includes(a[k])) zustand[k] = a[k]; for (const k in FASSUNGEN) if (PLATTEN[a.platte?.[k]]) zustand.platte[k] = a.platte[k]; for (const k in zustand.lampen) if (a.lampen && k in a.lampen) zustand.lampen[k] = a.lampen[k] ? 1 : 0; } } catch {}
+try { const a = JSON.parse(localStorage.getItem('augustfehn-ansicht-2')), g = { zeit:['tag','abend','nacht'], fassung:Object.keys(FASSUNGEN), hoch:['sand','gruen'], balken:Object.keys(BALKEN), stein:['rot','hell'], essboden:['grau','eiche'] }; if (a) { for (const k in g) if (g[k].includes(a[k])) zustand[k] = a[k]; for (const k in FASSUNGEN) if (PLATTEN[a.platte?.[k]]) zustand.platte[k] = a.platte[k]; for (const k in zustand.lampen) if (a.lampen && k in a.lampen) zustand.lampen[k] = a.lampen[k] ? 1 : 0; } } catch {}
 function los() { $('start').classList.add('weg'); $('hud').hidden = false; $('ziel').hidden = false; leinwand.focus({ preventScroll:true }); setTimeout(() => $('start').hidden = true, 700); }
 laden(zustand.fassung).then(() => {
   tauschen(); tueren.forEach(stelle); menueAnwenden(); bedienung(); lichtSetzen(true); vrVorbereiten(); renderer.setAnimationLoop(bild);

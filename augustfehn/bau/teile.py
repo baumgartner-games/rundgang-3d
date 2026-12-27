@@ -152,3 +152,48 @@ def tisch_stuhl(s,p,gier,holz,pol): # einfacher Stuhl aus Kaesten, gedreht in 90
     for a in(-.21,.175):
         b(holz,(a,0,-.21),(a+.035,.44,-.175),ohne='-y,+y',dreh=1); b(holz,(a,0,.18),(a+.035,.88,.215),ohne='-y',dreh=1)
     b(pol,(-.22,.44,-.22),(.22,.49,.215)); b(pol,(-.175,.62,.185),(.175,.86,.210)); b(holz,(-.175,.40,-.21),(.175,.44,-.19)); q=[x-.25,x+.25,z-.25,z+.25]; s.kol(q[0],q[1],0,.8,q[2],q[3])
+
+def rundplatte(s,m,x0,x1,z0,z1,y0,y1,rad,d=80,f_=.007): # Arbeitsplatte mit runden Ecken (rad: x0z0,x1z0,x1z1,x0z1) und gebrochener Kante, freie Kanten rundum
+    def um(i):
+        p=[]
+        for (cx,cz,sx,sz,a0),r in zip(((x0,z0,1,1,np.pi),(x1,z0,-1,1,1.5*np.pi),(x1,z1,-1,-1,0),(x0,z1,1,-1,.5*np.pi)),rad):
+            if r<=0: p.append((cx+sx*i*(cx!=0),cz+sz*i)); continue
+            for t in np.linspace(0,np.pi/2,9): p.append((cx+sx*r+(r-i)*np.cos(a0+t),cz+sz*r+(r-i)*np.sin(a0+t)))
+        return p
+    A,B=um(0),um(f_); q=[((x-x0)/(x1-x0),(z-z0)/(z1-z0)) for x,z in B][::-1]; S=lambda y:[(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)]
+    fl=sum(q[i][0]*q[(i+1)%len(q)][1]-q[(i+1)%len(q)][0]*q[i][1] for i in range(len(q))); q=q if fl>0 else q[::-1]
+    s.q(m,*S(y1),hin=(0,1,0),poly=q,dicht=d); s.q(m,*S(y0),hin=(0,-1,0),poly=q)
+    mx,mz=(x0+x1)/2,(z0+z1)/2
+    for i in range(len(A)):
+        k=(i+1)%len(A); a,b=V(*A[i]),V(*A[k]); c,e=V(*B[i]),V(*B[k]); t=b-a
+        if np.linalg.norm(t)<1e-6: continue
+        n=V(t[1],0,-t[0]); n=n if n[0]*(a[0]-mx)+n[2]*(a[1]-mz)>0 else -n; n/=np.linalg.norm(n); g=lambda p,y:(p[0],y,p[1])
+        s.q(m,g(a,y0),g(b,y0),g(b,y1-f_),g(a,y1-f_),hin=n,dicht=d); s.q(m,g(a,y1-f_),g(b,y1-f_),g(e,y1),g(c,y1),hin=n+Y,dicht=d)
+def maschine(s,z0,y,x0=3.75): # Kaffeevollautomat, Front nach -x, freie Gestaltung ohne Marke
+    t=s.teil('Kaffeemaschine','an',(x0,y,z0+.14)); z1=z0+.28; k=dict(tid=t,dicht=110); zm=(z0+z1)/2
+    s.box('schwarzmatt',(x0+.13,y,z0),(x0+.45,y+.345,z1),ohne='-y,+y,-x',**k); s.box('silber',(x0+.05,y+.345,z0-.002),(x0+.45,y+.362,z1+.002),**k)
+    s.box('silber',(x0,y,z0+.004),(x0+.14,y+.045,z1-.004),ohne='-y,+x',**k); s.box('schwarzmatt',(x0+.012,y+.045,z0+.02),(x0+.125,y+.049,z1-.02),ohne='-y',**k)
+    for i in range(9): zz=z0+.034+i*.0265; s.box('schwarz',(x0+.016,y+.049,zz),(x0+.121,y+.0515,zz+.009),ohne='-y',tid=t)
+    s.r('silber',0,x0+.13,(z0+.004,z1-.004),(y+.045,y+.205),-1,**k); s.box('silber',(x0+.05,y+.205,z0),(x0+.45,y+.248,z1),ohne='+y,+x',**k); sg=s.box('schwarzglas',(x0+.047,y+.248,z0),(x0+.45,y+.345,z1),ohne='+x,-y',**k)[0]
+    s.r('anzeige',0,x0+.0465,(zm-.045,zm+.045),(y+.262,y+.290),-1,tid=t,occ=0)
+    for i in range(7): s.r('markierung',0,x0+.0465,(z0+.028+i*.034,z0+.046+i*.034),(y+.306,y+.324),-1,tid=t,occ=0)
+    s.box('silber',(x0+.028,y+.150,zm-.058),(x0+.13,y+.235,zm+.058),ohne='+x',**k); K=dict(art='egM',tid=t,ref=sg); xs=x0+.066
+    for a in(-.040,.040): s.dreh('schwarz',(xs,y+.128,zm+a),[(0,0),(.009,0),(.011,.024)],n=16,**K); s.rohr('kaffee',[(xs,y+.129,zm+a),(xs,y+.080,zm+a)],.0022,n=8,art='innen',tid=t)
+    for a in(-.040,.040):
+        s.dreh('tassenglas',(xs,y+.0516,zm+a),[(0,.001),(.024,.001),(.031,.066),(.029,.066),(.0225,.006)],n=24,**K); s.dreh('kaffee',(xs,y+.0516,zm+a),[(0,.006),(.0225,.006),(.026,.034),(0,.034)],n=24,art='innen',tid=t)
+    c=(x0+.27,y+.362,zm); s.glatt('schwarzglas',c,[(.098,0),(.102,.008),(.098,.020),(.09,.022)],n=36,**K); s.glatt('glaeser',c,[(.09,.021),(.072,.038),(.035,.045),(0,.046)],n=36,**K); s.glatt('silber',(c[0],c[1]+.045,c[2]),[(.017,0),(.017,.008),(.010,.014),(0,.015)],n=20,**K)
+    b=(x0+.10,y,z1+.075); s.dreh('silber',b,[(0,0),(.047,0),(.047,.135),(0,.135)],n=32,**K); s.dreh('schwarzmatt',b,[(.049,.135),(.049,.165),(.045,.172),(0,.172)],n=32,**K)
+    W=[V(x0+.045,y+.192,zm+.058),V(x0+.045,y+.195,zm+.09),V(x0+.05,y+.222,zm+.135),V(x0+.075,y+.225,zm+.185),V(x0+.095,y+.205,zm+.212),V(b[0],y+.172,b[2])]
+    q=[]
+    for i in range(len(W)-1):
+        p0,p1,p2,p3=W[max(i-1,0)],W[i],W[i+1],W[min(i+2,len(W)-1)]
+        for u in np.linspace(0,1,7)[:-1]: q.append(.5*((2*p1)+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u**3))
+    s.rohr('schwarz',q+[W[-1]],.0035,n=10,**K); s.schatten((b[0]-.035,y,b[2]-.035),(b[0]+.035,y+.16,b[2]+.035)); return t
+def handtuchhalter(s,x,z0,z1,y): # Stange an der Stirnseite der Insel, Handtuch darueber
+    m='griff'
+    for z in(z0+.02,z1-.02): s.dreh(m,(x,y,z),[(0,0)]*2) if 0 else None; s.rohr(m,[(x,y,z),(x+.052,y,z)],.007); s.rohr(m,[(x,y,z),(x+.004,y,z)],.019,n=22)
+    xs=x+.052; s.rohr(m,[(xs,y,z0),(xs,y,z1)],.0075)
+    a,b=z0+.07,z0+.33; r=.0115; pr=[(-r,-.40),(-r-.002,-.20),(-r,0)]+[(-r*np.cos(w),r*np.sin(w)) for w in np.linspace(.3,np.pi-.3,7)]+[(r,0),(r+.004,-.22),(r+.002,-.46)]
+    for (p,q),(u,v) in zip(pr[:-1],pr[1:]):
+        L=V(u-p,v-q); n=V(-L[1],L[0],0); n/=np.linalg.norm(n); P=[(xs+p,y+q,a),(xs+p,y+q,b),(xs+u,y+v,b),(xs+u,y+v,a)]; s.q('handtuch',*P,hin=n,dicht=70); s.q('handtuch',*[(c-n[0]*.003,d-n[1]*.003,e) for c,d,e in P],hin=-n,dicht=40)
+    for h in(-.415,-.40): s.q('fenchel',(xs+r+.0035,y+h,a),(xs+r+.0035,y+h,b),(xs+r+.0037,y+h+.008,b),(xs+r+.0037,y+h+.008,a),hin=(1,0,0),occ=0)
