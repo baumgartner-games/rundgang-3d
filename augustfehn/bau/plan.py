@@ -3,15 +3,15 @@ mat('front_u','#56635a',.42); mat('front_h','#56635a',.42); [mat(n,'#b3a89b',.40
 s=Bau(); huelle(s,dict(bodenK='boden_eiche',deckeK='decke',wandK='wandweiss',balken='balken',bodenE='boden_grau',deckeE='paneel_decke',wandE='tapete',wandR='tapete',rahmen='rahmen',tuer='tuerholz'))
 s.raum='kueche'; U='front_u'; O='front_o'; G_='griff'; X,N=(1,0,0),(0,0,1); g=dict(gm=G_)
 # ---- Hochschraenke
-hk='front_h'; HO=2.25; B=dict(stil='rahmen',m='front_h',gm=G_)
-korpus(s,(0,.10,0),(.60,.80,.58),'+z',hk,'-x,-z,-y,+x,+y',(.42,)); korpus(s,(0,.80,0),(.60,1.79,.58),'+z',hk,'-x,-z,-y,+x,+y',(1.1,1.35,1.58)); korpus(s,(0,1.79,0),(.60,HO,.58),'+z',hk,'-x,-z,-y,+x',(2.02,))
-korpus(s,(.60,.10,0),(.90,HO,.58),'+z',hk,'-x,-z,-y,+x'); korpus(s,(.90,1.61,0),(1.50,HO,.58),'+z',hk,'-x,-z,-y',(1.93,)); korpus(s,(.90,1.22,0),(1.50,1.61,.58),'+z',hk,'-x,-z,-y,+y'); korpus(s,(.90,.10,0),(1.50,.62,.58),'+z',hk,'-x,-z,-y,+y'); s.r(hk,0,1.50,(0,.58),(.62,1.22),1)
-tuer(s,(0,.10,.58),X,N,.60,.70,'l','Gefrierschrank',winkel=100,go=(.72,'oben'),**B); tuer(s,(0,.80,.58),X,N,.60,.99,'l','Kühlschrank',go=(.72,'unten'),hoch=1,**B); tuer(s,(0,1.79,.58),X,N,.60,HO-1.79,'l','Oberes Fach',go=(.72,'unten'),**B)
-t=s.teil('Vorratsauszug','schub',(.60,.10,.58),weg=[0,0,.50]); front(s,(.60,.10,.58),X,N,.30,HO-.10,t,'rahmen','front_h',gm=G_,go=(.5,.44,0),hoch=1)
-for y in(.06,.52,.98,1.44,1.85): ibox(s,'kasten',(.63,.10+y,.575),X,N,.24,.07,.50,t); inhalt(s,(.63,.10+y,.575),X,N,.24,.07,.50,t,'vorrat')
-tuer(s,(.90,1.61,.58),X,N,.60,HO-1.61,'l','Oberschrank',go=(.72,'unten'),**B); klappe(s,(.90,1.22,.58),X,N,.60,.39,'Klappfach',go=(.5,'unten'),**B) ; backofen(s,(.90,.62,.58),.60,.60)
+hk='front_h'; HO=1.80; B=dict(stil='rahmen',m='front_h',gm=G_)
+korpus(s,(0,.10,0),(.60,.80,.58),'+z',hk,'-x,-z,-y,+x,+y',(.42,)); korpus(s,(0,.80,0),(.60,HO,.58),'+z',hk,'-x,-z,-y,+x',(1.1,1.35,1.58))
+korpus(s,(.60,.10,0),(.90,HO,.58),'+z',hk,'-x,-z,-y,+x'); korpus(s,(.90,1.22,0),(1.50,HO,.58),'+z',hk,'-x,-z,-y',(1.50,)); korpus(s,(.90,.10,0),(1.50,.62,.58),'+z',hk,'-x,-z,-y,+y'); s.r(hk,0,1.50,(0,.58),(.62,1.22),1)
+tuer(s,(0,.10,.58),X,N,.60,.70,'l','Gefrierschrank',winkel=72,go=(.72,'oben'),**B); tuer(s,(0,.80,.58),X,N,.60,HO-.80,'l','Kühlschrank',winkel=72,go=(.72,'unten'),hoch=1,**B)
+t=s.teil('Vorratsauszug','schub',(.60,.10,.58),weg=[0,0,.50]); front(s,(.60,.10,.58),X,N,.30,HO-.10,t,'rahmen','front_h',gm=G_,go=(.5,.55,0),hoch=1)
+for y in(.06,.46,.86,1.26): ibox(s,'kasten',(.63,.10+y,.575),X,N,.24,.07,.50,t); inhalt(s,(.63,.10+y,.575),X,N,.24,.07,.50,t,'vorrat')
+tuer(s,(.90,1.22,.58),X,N,.60,HO-1.22,'l','Schrank über dem Backofen',go=(.72,'unten'),**B) ; backofen(s,(.90,.62,.58),.60,.60)
 schub(s,(.90,.50,.58),X,N,.60,.12,'Schublade',fuell='besteck',go=(.5,'oben'),**B); schub(s,(.90,.10,.58),X,N,.60,.40,'Schublade',fuell='toepfe',go=(.5,'oben'),**B)
-s.box('front_h',(0,.0,.0),(1.50,.10,.53),ohne='-y,+y,-x,-z'); s.kol(0,1.5,0,HO,0,.60)
+s.box('front_h',(0,.0,.0),(1.50,.10,.53),ohne='-y,+y,-x,-z'); s.kol(0,1.5,0,HO+.04,0,.62)
 # ---- Unterschraenke Rueckwand
 def dreier(o,l,n,w,m=U,fu=('besteck','teller','toepfe'),tief=.52,**k):
     y=o[1]
@@ -31,10 +31,10 @@ for y in(.66,.98):
 schub(s,(XF,.10,1.85),R,NR,.60,.39,'Auszug','rahmen',U,fuell='toepfe',go=(.5,'oben'),**g); klappe(s,(XF,.49,1.85),R,NR,.60,.78,'Geschirrspüler','rahmen',U,go=(.5,'oben'),**g)
 s.kol(1.5,W,0,.92,0,.62); s.kol(3.63,W,0,1.31,.6,2.47)
 # ---- Arbeitsplatten
-P='platte'; f_=.007; K=dict(dicht=80); s.r(P,1,.92,(1.50,3.63+f_),(0,.62-f_),1,**K); s.q(P,(1.5,.92-f_,.62),(3.63,.92-f_,.62),(3.63+f_,.92,.62-f_),(1.5,.92,.62-f_),hin=(0,1,1),**K); s.r(P,2,.62,(1.5,3.63),(.88,.92-f_),1,**K); s.r(P,1,.88,(1.5,3.64),(.55,.62),-1)
+P='platte'; f_=.007; rundplatte(s,P,0,1.50,0,.62,HO,HO+.04,(0,0,.03,0)); K=dict(dicht=80); s.r(P,1,.92,(1.50,3.63+f_),(0,.62-f_),1,**K); s.q(P,(1.5,.92-f_,.62),(3.63,.92-f_,.62),(3.63+f_,.92,.62-f_),(1.5,.92,.62-f_),hin=(0,1,1),**K); s.r(P,2,.62,(1.5,3.63),(.88,.92-f_),1,**K); s.r(P,1,.88,(1.5,3.64),(.55,.62),-1)
 L=(3.76,4.16,.70,1.52); s.wand(P,1,.92,(3.63+f_,W),(0,1.85),1,loch=[(L[:2],L[2:])],dreh=1,**K); s.q(P,(3.63,.92-f_,.62),(3.63,.92-f_,1.85),(3.63+f_,.92,1.85),(3.63+f_,.92,.62-f_),hin=(-1,1,0),**K); s.r(P,0,3.63,(.62,1.85),(.88,.92-f_),-1,**K); s.r(P,1,.88,(3.63,3.68),(.6,1.85),-1)
 becken(s,'schwarzmatt',*L,.92); rundplatte(s,P,3.63,W,1.83,2.47,1.27,1.31,(.06,0,0,.06)); hahn(s,(4.195,.92,1.11),(-1,0,0),'schwarzmatt')
-FM='fliese_m'; s.r(FM,2,.008,(1.50,W),(.92,1.44),1,bezug=(1.5,0,0),**K); s.r('backstein',2,.004,(0,1.50),(2.25,H),1); s.r('backstein',2,.004,(1.50,W),(1.44,H),1); s.r(FM,0,W-.008,(.008,1.83),(.92,1.44),-1,**K); s.box('griff',(W-.010,1.44,.335),(W,1.444,1.83),ohne='+x')
+FM='fliese_m'; s.r(FM,2,.008,(1.50,W),(.92,1.44),1,bezug=(1.5,0,0),**K); s.r('backstein',2,.004,(0,1.50),(HO+.04,H),1); s.r('backstein',2,.004,(1.50,W),(1.44,H),1); s.r(FM,0,W-.008,(.008,1.83),(.92,1.44),-1,**K); s.box('griff',(W-.010,1.44,.335),(W,1.444,1.83),ohne='+x')
 s.r('backstein',0,W-.004,(.335,1.83),(1.444,H),-1); s.r('backstein',0,W-.004,(1.83,Z1),(1.31,H),-1); s.r('backstein',0,W-.004,(0,.335),(2.25,H),-1); s.r('backstein',0,W-.004,(2.47,Z1),(0,1.31),-1); maschine(s,1.90,1.31); kochfeld(s,2.32,3.08,.06,.56,.92)
 # ---- Oberschraenke Vicenza Sandgrau
 def ober(x0,x1,li,na):

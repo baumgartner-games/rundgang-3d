@@ -16,10 +16,10 @@ def polyplatte(m,pts,y0,y1,d=72,dreh=0,unten=1,kante=None):
 g=dict(stil='glatt',m=F_,hoch=1); HO=2.42
 korpus(s,(0,.08,0),(.60,1.96,.58),'+z',F_,'-x,-z,-y,+x,+y',(.45,.80,1.15,1.5)); korpus(s,(.60,.08,0),(1.20,1.96,.58),'+z',F_,'-x,-z,-y,+x,+y'); korpus(s,(1.20,1.36,0),(1.80,1.96,.58),'+z',F_,'-x,-z,-y,+y'); korpus(s,(1.20,.08,0),(1.80,.76,.58),'+z',F_,'-x,-z,-y,+y'); s.r(F_,0,1.80,(0,.58),(.76,1.36),1,dreh=1)
 for i in range(3): korpus(s,(.6*i,1.96,0),(.6*i+.6,HO,.58),'+z',F_,'-x,-z,-y,+y'+('' if i==2 else ',+x'))
-tuer(s,(0,.08,.58),X,N,.60,1.88,'l','Kühlschrank',**g)
+tuer(s,(0,.08,.58),X,N,.60,1.88,'l','Kühlschrank',winkel=72,**g)
 t=s.teil('Vorratsauszug','schub',(.60,.08,.58),weg=[0,0,.50]); front(s,(.60,.08,.58),X,N,.60,1.88,t,'glatt',F_,hoch=1)
 for y in(.05,.45,.85,1.25,1.58): ibox(s,'kasten',(.63,.08+y,.575),X,N,.54,.07,.50,t); inhalt(s,(.63,.08+y,.575),X,N,.54,.07,.50,t,'vorrat')
-for i in range(3): tuer(s,(.6*i,1.96,.58),X,N,.60,HO-1.96,'l','Oberes Fach',**g)
+for i in range(3): tuer(s,(.6*i,1.96,.58),X,N,.60,HO-1.96,'l','Oberes Fach',winkel=72 if i==0 else 100,**g)
 tuer(s,(1.20,1.36,.58),X,N,.60,.60,'l','Schrank',**g); backofen(s,(1.20,.76,.58),.60,.60); schub(s,(1.20,.42,.58),X,N,.60,.34,'Auszug',fuell='teller',**g); schub(s,(1.20,.08,.58),X,N,.60,.34,'Auszug',fuell='toepfe',**g)
 s.box(F_,(0,HO,0),(1.80,H,.57),ohne='-z,-x,+y,-y'); s.box('schwarzmatt',(0,0,0),(1.80,.08,.53),ohne='-y,+y,-x,-z'); s.kol(0,1.8,0,H,0,.60)
 # ---- Zeile in Creme mit Griffleiste
